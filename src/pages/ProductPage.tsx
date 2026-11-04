@@ -1,23 +1,135 @@
-import { use } from 'react'
-import { useParams } from 'react-router'
+import { Fragment, use, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import Price from '../components/catalog/Price'
+import ProductGallery from '../components/catalog/ProductGallery'
+import ProductGrid from '../components/catalog/ProductGrid'
 import PageTitle from '../components/layout/PageTitle'
+import Button from '../components/ui/Button'
+import { ChipLink } from '../components/ui/Chip'
+import PostIt from '../components/ui/PostIt'
+import QuantityStepper from '../components/ui/QuantityStepper'
+import SectionTitle from '../components/ui/SectionTitle'
 import { cached } from '../lib/cached'
-import { getProductBySlug } from '../lib/catalog'
+import {
+  getCategories,
+  getProductBySlug,
+  getRelatedProducts,
+} from '../lib/catalog'
+import type { Product } from '../shared/catalog-schema'
 import NotFoundPage from './NotFoundPage'
 
-// shortcut: solo nombre y descripción; galería, precio y stepper llegan con la parte de la página de producto.
+// shortcut: Agregar al carrito y Consultar todavía no hacen nada; se conectan en la fase 2.
+// Vive aparte para que `key={product.id}` reinicie la cantidad al pasar de un producto a otro.
+function PurchasePanel({ product }: { product: Product }) {
+  const [quantity, setQuantity] = useState(product.minQuantity)
+  return (
+    <div className="mt-6 flex flex-col gap-4 sm:max-w-sm">
+      {product.minQuantity > 1 && (
+        <PostIt>Cantidad mínima: {product.minQuantity} unidades</PostIt>
+      )}
+      <div>
+        <p className="mb-2 text-small font-bold">Cantidad</p>
+        <QuantityStepper
+          value={quantity}
+          onChange={setQuantity}
+          min={product.minQuantity}
+        />
+      </div>
+      <Button variant="amarillo" className="w-full">
+        Agregar al carrito
+      </Button>
+      <Button variant="whatsapp" className="w-full">
+        Consultar por WhatsApp
+      </Button>
+    </div>
+  )
+}
+
 export default function ProductPage() {
   const { slug = '' } = useParams()
   const product = use(cached(`product:${slug}`, () => getProductBySlug(slug)))
+  const categories = use(cached('categories', getCategories))
+  const related = use(
+    cached(`related:${slug}`, async () => {
+      const found = await getProductBySlug(slug)
+      return found ? getRelatedProducts(found, 4) : []
+    }),
+  )
+  // Un producto oculto o inexistente no sale de getProductBySlug: cae en el 404.
   if (!product) return <NotFoundPage />
 
+  // Solo categorías visibles (las ocultas no tienen página); sin ninguna, las migas se acortan.
+  const productCategories = categories.filter((c) =>
+    product.categoryIds.includes(c.id),
+  )
+  const crumbs = [
+    { label: 'Inicio', to: '/' },
+    ...productCategories
+      .slice(0, 1)
+      .map((c) => ({ label: c.name, to: `/categoria/${c.slug}` })),
+  ]
+
   return (
-    <div className="mx-auto max-w-page px-4 py-10 md:px-6 lg:px-8 lg:py-16">
+    <div className="mx-auto max-w-page px-4 py-6 md:px-6 lg:px-8 lg:py-10">
       <PageTitle title={product.name} />
-      <h1 className="text-heading font-extrabold">{product.name}</h1>
-      <p className="mt-3 max-w-prose text-body-lg text-grafito">
-        {product.shortDescription}
-      </p>
+
+      <nav aria-label="Migas de pan">
+        <ol className="flex flex-wrap items-center gap-x-2 text-small text-grafito">
+          {crumbs.map((crumb) => (
+            <Fragment key={crumb.to}>
+              <li>
+                <Link
+                  to={crumb.to}
+                  className="inline-flex min-h-11 items-center underline underline-offset-4"
+                >
+                  {crumb.label}
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+            </Fragment>
+          ))}
+          <li aria-current="page" className="font-bold text-tinta">
+            {product.name}
+          </li>
+        </ol>
+      </nav>
+
+      <div className="mt-2 grid gap-8 lg:grid-cols-[55fr_45fr] lg:gap-12">
+        <ProductGallery key={product.id} images={product.images} />
+
+        <div>
+          <h1 className="text-heading font-extrabold">{product.name}</h1>
+          <div className="mt-3">
+            <Price product={product} size="lg" />
+          </div>
+
+          {productCategories.length > 0 && (
+            <ul aria-label="Categorías" className="mt-4 flex flex-wrap gap-2">
+              {productCategories.map((c) => (
+                <li key={c.id}>
+                  <ChipLink to={`/categoria/${c.slug}`}>{c.name}</ChipLink>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {/* whitespace-pre-line respeta los saltos de línea que escribió la dueña */}
+          <p className="mt-6 max-w-prose whitespace-pre-line text-body">
+            {product.description}
+          </p>
+
+          <PurchasePanel key={product.id} product={product} />
+        </div>
+      </div>
+
+      {related.length > 0 && (
+        <section aria-labelledby="relacionados" className="mt-12 lg:mt-16">
+          <SectionTitle id="relacionados">Productos relacionados</SectionTitle>
+          <div className="mt-6">
+            <ProductGrid products={related} />
+          </div>
+        </section>
+      )}
     </div>
   )
 }
