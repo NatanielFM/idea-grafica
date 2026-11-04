@@ -1,0 +1,98 @@
+import { z } from 'zod'
+
+// Esquemas del catálogo. Cada uno es una futura tabla de D1 (fase 3); los tipos salen de acá con z.infer.
+const id = z.string().min(1)
+const slug = z
+  .string()
+  .regex(
+    /^[a-z0-9]+(-[a-z0-9]+)*$/,
+    'Slug inválido: minúsculas, números y guiones',
+  )
+const sortOrder = z.number().int()
+
+export const CategorySchema = z.object({
+  id,
+  name: z.string().min(1),
+  slug,
+  description: z.string().optional(),
+  sortOrder,
+  isVisible: z.boolean(),
+})
+
+export const ProductImageSchema = z.object({
+  url: z.string().min(1),
+  alt: z.string().min(1), // obligatorio: accesibilidad
+  sortOrder,
+})
+
+export const ProductSchema = z
+  .object({
+    id,
+    name: z.string().min(1),
+    slug,
+    shortDescription: z.string().max(140),
+    description: z.string(),
+    price: z.number().int().nonnegative().nullable(),
+    priceFrom: z.boolean(),
+    minQuantity: z.number().int().min(1).default(1),
+    categoryIds: z.array(id),
+    images: z.array(ProductImageSchema),
+    isFeatured: z.boolean(),
+    isVisible: z.boolean(),
+    sortOrder,
+  })
+  .refine((p) => !(p.priceFrom && p.price === null), {
+    message: 'priceFrom necesita un precio',
+    path: ['priceFrom'],
+  })
+
+export const SettingsSchema = z.object({
+  businessName: z.string().min(1),
+  tagline: z.string(),
+  whatsappNumber: z.string().regex(/^\d+$/, 'Solo dígitos, formato wa.me'),
+  instagramUrl: z.url(),
+  marqueeMessages: z.array(z.string().min(1)),
+  heroTitle: z.string().min(1),
+  heroSubtitle: z.string(),
+})
+
+export const CatalogSchema = z
+  .object({
+    settings: SettingsSchema,
+    categories: z.array(CategorySchema),
+    products: z.array(ProductSchema),
+  })
+  // Lo que en la base van a ser claves únicas y foráneas.
+  .superRefine((catalog, ctx) => {
+    const categoryIds = new Set(catalog.categories.map((c) => c.id))
+    catalog.products.forEach((p, i) =>
+      p.categoryIds.forEach((cid) => {
+        if (!categoryIds.has(cid))
+          ctx.addIssue({
+            code: 'custom',
+            message: `Categoría inexistente: ${cid}`,
+            path: ['products', i, 'categoryIds'],
+          })
+      }),
+    )
+    for (const [key, list] of [
+      ['categories', catalog.categories],
+      ['products', catalog.products],
+    ] as const) {
+      for (const field of ['id', 'slug'] as const) {
+        const values = list.map((item) => item[field])
+        if (new Set(values).size !== values.length)
+          ctx.addIssue({
+            code: 'custom',
+            message: `${field} repetido en ${key}`,
+            path: [key],
+          })
+      }
+    }
+  })
+
+export type Category = z.infer<typeof CategorySchema>
+export type ProductImage = z.infer<typeof ProductImageSchema>
+export type Product = z.infer<typeof ProductSchema>
+export type Settings = z.infer<typeof SettingsSchema>
+export type Catalog = z.infer<typeof CatalogSchema>

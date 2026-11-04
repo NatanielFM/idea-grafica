@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Dorso de las tarjetas personales con datos de contacto">
+<rect width="600" height="600" fill="#FFF6D1"/>
+<text font-family="Caveat, 'Comic Sans MS', cursive" font-weight="700" font-size="76" fill="#1A1A1A" text-anchor="middle"><tspan x="300" y="281">Tarjetas</tspan><tspan x="300" y="365">personales</tspan></text>
+<path d="M190 399 q 27 -14 55 0 t 55 0 t 55 0 t 55 0" fill="none" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/>
+<text x="300" y="540" font-family="Caveat, 'Comic Sans MS', cursive" font-size="36" fill="#4A4740" text-anchor="middle">vista 2</text>
+</svg>

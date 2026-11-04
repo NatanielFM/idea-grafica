@@ -1,0 +1,407 @@
+{
+  "settings": {
+    "businessName": "Idea Gráfica",
+    "tagline": "Hacemos realidad tus ideas",
+    "whatsappNumber": "5493765497890",
+    "instagramUrl": "https://www.instagram.com/ideagraficaposadas/",
+    "marqueeMessages": [
+      "Envíos y retiros en Posadas, Misiones",
+      "Diseños 100% personalizados",
+      "Consultá por pedidos mayoristas",
+      "Ya están las agendas 2027"
+    ],
+    "heroTitle": "Hacemos realidad tus ideas",
+    "heroSubtitle": "Tarjetas, bolsas, agendas y regalos personalizados, diseñados a tu medida en Posadas."
+  },
+  "categories": [
+    {
+      "id": "cat-papeleria",
+      "name": "Papelería",
+      "slug": "papeleria",
+      "description": "Etiquetas, stickers, señaladores y talonarios.",
+      "sortOrder": 1,
+      "isVisible": true
+    },
+    {
+      "id": "cat-tarjetas",
+      "name": "Tarjetas personalizadas",
+      "slug": "tarjetas-personalizadas",
+      "description": "Tarjetas personales, invitaciones y tarjetones para tus eventos.",
+      "sortOrder": 2,
+      "isVisible": true
+    },
+    {
+      "id": "cat-bolsas",
+      "name": "Bolsas",
+      "slug": "bolsas",
+      "description": "Bolsas de papel con tu logo y bolsitas para cumpleaños.",
+      "sortOrder": 3,
+      "isVisible": true
+    },
+    {
+      "id": "cat-regalos",
+      "name": "Regalos",
+      "slug": "regalos",
+      "sortOrder": 4,
+      "isVisible": true
+    },
+    {
+      "id": "cat-almanaques",
+      "name": "Almanaques",
+      "slug": "almanaques",
+      "description": "Almanaques de pared y de escritorio con tu marca.",
+      "sortOrder": 5,
+      "isVisible": false
+    },
+    {
+      "id": "cat-agendas",
+      "name": "Agendas y cuadernos",
+      "slug": "agendas-y-cuadernos",
+      "sortOrder": 6,
+      "isVisible": true
+    }
+  ],
+  "products": [
+    {
+      "id": "prod-tarjetas-personales",
+      "name": "Tarjetas personales",
+      "slug": "tarjetas-personales",
+      "shortDescription": "Tarjetas de presentación a full color, frente y dorso, en papel ilustración de 300 g.",
+      "description": "Diseñamos tus tarjetas de presentación con tu logo y tus datos.\nPapel ilustración de 300 g, impresión a full color frente y dorso.\nPodés sumar laminado mate o brillante.",
+      "price": 12000,
+      "priceFrom": true,
+      "minQuantity": 50,
+      "categoryIds": ["cat-tarjetas"],
+      "images": [
+        {
+          "url": "/placeholders/tarjetas-personales.svg",
+          "alt": "Tarjetas personales impresas a full color",
+          "sortOrder": 1
+        },
+        {
+          "url": "/placeholders/tarjetas-personales-2.svg",
+          "alt": "Dorso de las tarjetas personales con datos de contacto",
+          "sortOrder": 2
+        }
+      ],
+      "isFeatured": true,
+      "isVisible": true,
+      "sortOrder": 1
+    },
+    {
+      "id": "prod-tarjeton-15",
+      "name": "Tarjetón de invitación para 15 años",
+      "slug": "tarjeton-invitacion-15",
+      "shortDescription": "Invitación en tarjetón con diseño a elección, ideal para fiestas de 15.",
+      "description": "Tarjetón de 15 x 21 cm en papel de alto gramaje.\nIncluye el diseño con el nombre, la fecha y los datos del salón.\nSobre opcional.",
+      "price": 1500,
+      "priceFrom": false,
+      "minQuantity": 50,
+      "categoryIds": ["cat-tarjetas"],
+      "images": [
+        {
+          "url": "/placeholders/tarjeton-invitacion-15.svg",
+          "alt": "Tarjetón de invitación para fiesta de 15 años",
+          "sortOrder": 1
+        }
+      ],
+      "isFeatured": false,
+      "isVisible": true,
+      "sortOrder": 2
+    },
+    {
+      "id": "prod-invitacion-infantil",
+      "name": "Invitaciones de cumpleaños infantil",
+      "slug": "invitaciones-cumpleanos-infantil",
+      "shortDescription": "Invitaciones con el personaje o la temática que elijas.",
+      "description": "Armamos la invitación con la temática del cumple.\nTe la entregamos impresa o en formato digital para mandar por WhatsApp.",
+      "price": null,
+      "priceFrom": false,
+      "minQuantity": 10,
+      "categoryIds": ["cat-tarjetas"],
+      "images": [
+        {
+          "url": "/placeholders/invitaciones-cumpleanos-infantil.svg",
+          "alt": "Invitaciones de cumpleaños infantil con dibujos de colores",
+          "sortOrder": 1
+        }
+      ],
+      "isFeatured": false,
+      "isVisible": true,
+      "sortOrder": 3
+    },
+    {
+      "id": "prod-stickers",
+      "name": "Stickers personalizados",
+      "slug": "stickers-personalizados",
+      "shortDescription": "Stickers troquelados con tu logo, para packaging, souvenirs o cuadernos.",
+      "description": "Stickers en vinilo o papel autoadhesivo, troquelados con la forma de tu diseño.\nResisten al agua en la versión de vinilo.",
+      "price": 300,
+      "priceFrom": true,
+      "minQuantity": 50,
+      "categoryIds": ["cat-papeleria"],
+      "images": [
+        {
+          "url": "/placeholders/stickers-personalizados.svg",
+          "alt": "Plancha de stickers troquelados con logos",
+          "sortOrder": 1
+        }
+      ],
+      "isFeatured": true,
+      "isVisible": true,
+      "sortOrder": 1
+    },
+    {
+      "id": "prod-etiquetas-escolares",
+      "name": "Etiquetas escolares",
+      "slug": "etiquetas-escolares",
+      "shortDescription": "Plancha de etiquetas con nombre para útiles, cuadernos y lápices.",
+      "description": "Cada plancha trae etiquetas de distintos tamaños con el nombre y el grado.\nElegí el dibujo que más le guste.",
+      "price": 4500,
+      "priceFrom": false,
+      "minQuantity": 1,
+      "categoryIds": ["cat-papeleria"],
+      "images": [
+        {
+          "url": "/placeholders/etiquetas-escolares.svg",
+          "alt": "Plancha de etiquetas escolares con nombre",
+          "sortOrder": 1
+        }
+      ],
+      "isFeatured": true,
+      "isVisible": true,
+      "sortOrder": 2
+    },
+    {
+      "id": "prod-senaladores",
+      "name": "Señaladores personalizados",
+      "slug": "senaladores-personalizados",
+      "shortDescription": "Señaladores con frase o foto, ideales como souvenir.",
+      "description": "Señaladores de 5 x 15 cm con laminado y cinta opcional.",
+      "price": 500,
+      "priceFrom": false,
+      "minQuantity": 10,
+      "categoryIds": ["cat-papeleria"],
+      "images": [
+        {
+          "url": "/placeholders/senaladores-personalizados.svg",
+          "alt": "Señaladores personalizados con frases",
+          "sortOrder": 1
+        }
+      ],
+      "isFeatured": false,
+      "isVisible": true,
+      "sortOrder": 3
+    },
+    {
+      "id": "prod-talonarios",
+      "name": "Talonarios para comercios",
+      "slug": "talonarios-comercios",
+      "shortDescription": "Talonarios de presupuestos, remitos o recibos con los datos de tu negocio.",
+      "description": "Talonarios numerados, con original y duplicado.\nTamaño A5 o A6.",
+      "price": 15000,
+      "priceFrom": true,
+      "minQuantity": 1,
+      "categoryIds": ["cat-papeleria"],
+      "images": [
+        {
+          "url": "/placeholders/talonarios-comercios.svg",
+          "alt": "Talonarios de presupuesto con el logo de un comercio",
+          "sortOrder": 1
+        }
+      ],
+      "isFeatured": false,
+      "isVisible": true,
+      "sortOrder": 4
+    },
+    {
+      "id": "prod-bolsas-kraft",
+      "name": "Bolsas kraft con logo",
+      "slug": "bolsas-kraft-logo",
+      "shortDescription": "Bolsas de papel madera con manija, impresas con el logo de tu marca.",
+      "description": "Bolsas de papel kraft en tres tamaños, con manija de papel retorcido.\nImpresión a uno o dos colores.",
+      "price": 800,
+      "priceFrom": true,
+      "minQuantity": 50,
+      "categoryIds": ["cat-bolsas"],
+      "images": [
+        {
+          "url": "/placeholders/bolsas-kraft-logo.svg",
+          "alt": "Bolsas de papel kraft con logo impreso",
+          "sortOrder": 1
+        }
+      ],
+      "isFeatured": true,
+      "isVisible": true,
+      "sortOrder": 1
+    },
+    {
+      "id": "prod-bolsitas-cumple",
+      "name": "Bolsitas de cumpleaños",
+      "slug": "bolsitas-cumpleanos",
+      "shortDescription": "Bolsitas para golosinas con el nombre y la temática del cumple.",
+      "description": "Bolsitas de papel con fondo, personalizadas con el nombre del cumpleañero.\nSe pueden armar con golosinas por encargo.",
+      "price": 900,
+      "priceFrom": false,
+      "minQuantity": 10,
+      "categoryIds": ["cat-bolsas", "cat-regalos"],
+      "images": [
+        {
+          "url": "/placeholders/bolsitas-cumpleanos.svg",
+          "alt": "Bolsitas de cumpleaños personalizadas con nombre",
+          "sortOrder": 1
+        }
+      ],
+      "isFeatured": false,
+      "isVisible": true,
+      "sortOrder": 2
+    },
+    {
+      "id": "prod-taza",
+      "name": "Taza personalizada",
+      "slug": "taza-personalizada",
+      "shortDescription": "Taza de cerámica con tu foto, frase o diseño. Apta microondas.",
+      "description": "Taza de cerámica blanca de 325 ml, sublimada con el diseño que quieras.\nViene en caja individual.",
+      "price": 9500,
+      "priceFrom": false,
+      "minQuantity": 1,
+      "categoryIds": ["cat-regalos"],
+      "images": [
+        {
+          "url": "/placeholders/taza-personalizada.svg",
+          "alt": "Taza blanca sublimada con una frase",
+          "sortOrder": 1
+        }
+      ],
+      "isFeatured": true,
+      "isVisible": true,
+      "sortOrder": 1
+    },
+    {
+      "id": "prod-imanes",
+      "name": "Imanes personalizados",
+      "slug": "imanes-personalizados",
+      "shortDescription": "Imanes para heladera con foto o logo, como souvenir o publicidad.",
+      "description": "Imanes de 7 x 5 cm con laminado brillante.",
+      "price": 1200,
+      "priceFrom": false,
+      "minQuantity": 10,
+      "categoryIds": ["cat-regalos"],
+      "images": [
+        {
+          "url": "/placeholders/imanes-personalizados.svg",
+          "alt": "Imanes para heladera con fotos",
+          "sortOrder": 1
+        }
+      ],
+      "isFeatured": false,
+      "isVisible": true,
+      "sortOrder": 2
+    },
+    {
+      "id": "prod-caja-sorpresa",
+      "name": "Caja sorpresa",
+      "slug": "caja-sorpresa",
+      "shortDescription": "Caja de regalo armada con productos personalizados.",
+      "description": "Caja con taza, señalador y tarjeta personalizada. Disponible por temporada.",
+      "price": null,
+      "priceFrom": false,
+      "minQuantity": 1,
+      "categoryIds": ["cat-regalos"],
+      "images": [
+        {
+          "url": "/placeholders/caja-sorpresa.svg",
+          "alt": "Caja sorpresa con regalos personalizados",
+          "sortOrder": 1
+        }
+      ],
+      "isFeatured": false,
+      "isVisible": false,
+      "sortOrder": 3
+    },
+    {
+      "id": "prod-almanaque-pared",
+      "name": "Almanaque 2027 de pared",
+      "slug": "almanaque-2027-pared",
+      "shortDescription": "Almanaque de pared con tu marca, ideal para regalar a clientes.",
+      "description": "Almanaque de 12 hojas o de una sola hoja, con el logo y los datos de tu negocio.",
+      "price": 3500,
+      "priceFrom": true,
+      "minQuantity": 10,
+      "categoryIds": ["cat-almanaques"],
+      "images": [
+        {
+          "url": "/placeholders/almanaque-2027-pared.svg",
+          "alt": "Almanaque de pared 2027 con logo de un comercio",
+          "sortOrder": 1
+        }
+      ],
+      "isFeatured": false,
+      "isVisible": true,
+      "sortOrder": 1
+    },
+    {
+      "id": "prod-almanaque-escritorio",
+      "name": "Almanaque de escritorio",
+      "slug": "almanaque-escritorio",
+      "shortDescription": "Almanaque de escritorio con base de cartón y diseño a elección.",
+      "description": "Formato triangular de escritorio, con anillado y 12 hojas.",
+      "price": null,
+      "priceFrom": false,
+      "minQuantity": 10,
+      "categoryIds": ["cat-almanaques"],
+      "images": [
+        {
+          "url": "/placeholders/almanaque-escritorio.svg",
+          "alt": "Almanaque de escritorio anillado",
+          "sortOrder": 1
+        }
+      ],
+      "isFeatured": false,
+      "isVisible": true,
+      "sortOrder": 2
+    },
+    {
+      "id": "prod-agenda-2027",
+      "name": "Agenda 2027 personalizada",
+      "slug": "agenda-2027-personalizada",
+      "shortDescription": "Agenda anillada con tapa personalizada, semana a la vista o día por página.",
+      "description": "Tapa dura con tu nombre, foto o diseño.\nInterior a elección: semana a la vista o día por página.\nIncluye calendario y planificador mensual.",
+      "price": 22000,
+      "priceFrom": true,
+      "minQuantity": 1,
+      "categoryIds": ["cat-agendas"],
+      "images": [
+        {
+          "url": "/placeholders/agenda-2027-personalizada.svg",
+          "alt": "Agenda 2027 anillada con tapa personalizada",
+          "sortOrder": 1
+        }
+      ],
+      "isFeatured": true,
+      "isVisible": true,
+      "sortOrder": 1
+    },
+    {
+      "id": "prod-cuaderno",
+      "name": "Cuaderno tapa dura",
+      "slug": "cuaderno-tapa-dura",
+      "shortDescription": "Cuaderno A5 de 80 hojas con tapa dura personalizada.",
+      "description": "Hojas rayadas, lisas o punteadas.\nAnillado metálico y tapa dura laminada.",
+      "price": 14000,
+      "priceFrom": false,
+      "minQuantity": 1,
+      "categoryIds": ["cat-agendas"],
+      "images": [
+        {
+          "url": "/placeholders/cuaderno-tapa-dura.svg",
+          "alt": "Cuaderno A5 de tapa dura personalizada",
+          "sortOrder": 1
+        }
+      ],
+      "isFeatured": false,
+      "isVisible": true,
+      "sortOrder": 2
+    }
+  ]
+}
