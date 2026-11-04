@@ -112,3 +112,46 @@ export function BombitaIcon(props: IconProps) {
     </svg>
   )
 }
+
+// Más garabatos: siempre decorativos, rotados y con máximo 3 por bloque.
+export function RaysDoodle(props: IconProps) {
+  return (
+    <StrokeIcon strokeWidth="2.2" {...props}>
+      <path d="M12 3v6M3.5 8.5l5 3.5M20.5 8.5l-5 3.5" />
+    </StrokeIcon>
+  )
+}
+
+export function SquiggleDoodle(props: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 120 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M3 7c8-8 14 6 22-1s14 6 22-1 14 6 22-1 14 6 22-1 14 4 24-1" />
+    </svg>
+  )
+}
+
+export function CurvedArrowDoodle(props: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 80 40"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M4 30C22 4 52 2 74 22M62 20l12 2-3 12" />
+    </svg>
+  )
+}

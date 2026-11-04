@@ -20,6 +20,9 @@ const variants: Record<Variant, string> = {
   whatsapp: 'bg-tinta text-blanco',
 }
 
+const leadIcon = (icon: ReactNode) =>
+  icon && <span className="size-[18px] shrink-0 [&>svg]:size-full">{icon}</span>
+
 const base = cn(
   'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-pill border-[1.5px] border-tinta text-[15px] leading-none font-extrabold',
   'transition-[box-shadow,translate] duration-150',
@@ -50,9 +53,7 @@ export default function Button({
       )}
       {...props}
     >
-      {lead && (
-        <span className="size-[18px] shrink-0 [&>svg]:size-full">{lead}</span>
-      )}
+      {leadIcon(lead)}
       {children}
     </button>
   )
@@ -61,9 +62,12 @@ export default function Button({
 /** Mismo aspecto que Button pero navega (un <a> no tiene :enabled, por eso el hover va sin ese prefijo). */
 export function ButtonLink({
   variant = 'tinta',
+  icon,
   className,
+  children,
   ...props
-}: LinkProps & { variant?: Variant }) {
+}: LinkProps & { variant?: Variant; icon?: ReactNode }) {
+  const lead = icon ?? (variant === 'whatsapp' ? <WhatsAppIcon /> : null)
   return (
     <Link
       className={cn(
@@ -74,6 +78,9 @@ export function ButtonLink({
         className,
       )}
       {...props}
-    />
+    >
+      {leadIcon(lead)}
+      {children}
+    </Link>
   )
 }

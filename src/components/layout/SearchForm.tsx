@@ -17,7 +17,14 @@ export default function SearchForm({
 }: SearchFormProps) {
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const [query, setQuery] = useState(params.get('q') ?? '')
+  const urlQuery = params.get('q') ?? ''
+  const [query, setQuery] = useState(urlQuery)
+  // Si la URL cambia por otro lado (por ejemplo "Ver todos los productos"), el input la sigue.
+  const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery)
+  if (prevUrlQuery !== urlQuery) {
+    setPrevUrlQuery(urlQuery)
+    setQuery(urlQuery)
+  }
   const inputRef = useRef<HTMLInputElement>(null)
   const id = useId()
 
@@ -28,8 +35,12 @@ export default function SearchForm({
       onSubmit={(event) => {
         event.preventDefault()
         const q = query.trim()
-        // shortcut: la home todavía no filtra por ?q=; se conecta cuando exista la grilla del catálogo.
-        navigate(q ? `/?q=${encodeURIComponent(q)}` : '/')
+        // Conserva la categoría activa y baja a los resultados.
+        const next = new URLSearchParams()
+        const cat = params.get('cat')
+        if (cat) next.set('cat', cat)
+        if (q) next.set('q', q)
+        navigate({ pathname: '/', search: next.toString(), hash: '#catalogo' })
         onSearch?.()
       }}
     >

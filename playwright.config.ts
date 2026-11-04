@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// Tests e2e: levanta `npm run dev` y recorre la app en Chromium, a 360 px (celular) y a 1280 px (escritorio).
+// Tests e2e: levanta `npm run dev` y recorre la app en Chromium, a 360 px (celular), 768 px (tablet) y 1280 px (escritorio).
 export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: !!process.env.CI,
@@ -12,6 +12,14 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 360, height: 780 },
+        hasTouch: true,
+      },
+    },
+    {
+      name: 'tablet',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 768, height: 1024 },
         hasTouch: true,
       },
     },

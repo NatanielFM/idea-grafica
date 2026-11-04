@@ -11,7 +11,7 @@ type QuantityStepperProps = {
 
 // El ::after amplía cada botón a 44px de alto (el contorno del conjunto le resta 3px).
 const stepButton = cn(
-  'relative grid h-full w-11cursor-pointer place-items-center hover:bg-amarillo-suave',
+  'relative grid h-full w-11 cursor-pointer place-items-center hover:bg-amarillo-suave',
   'after:absolute after:inset-x-0 after:-inset-y-[1.5px] after:content-[""]',
   'disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent',
 )
