@@ -19,6 +19,14 @@
   html {
     scroll-padding-top: 136px;
     scroll-padding-bottom: 88px;
+    /* Android pinta un destello azulado al tocar (DESIGN.md: nada de azul); la respuesta la dan los estados :active */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Seleccionar texto es pasarle el resaltador: amarillo debajo de la tinta */
+  ::selection {
+    background: var(--color-amarillo);
+    color: var(--color-tinta);
   }
 
   body {
