@@ -212,3 +212,15 @@ test('/categoria/:slug muestra su grilla y da 404 si está oculta', async ({
     'Esta página no existe',
   )
 })
+
+test('tarjeta: con el teclado el aro de foco rodea toda la tarjeta', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const card = catalogCards(page).first()
+  await card.getByRole('link').focus()
+  await expect(card).toHaveCSS('outline-style', 'solid')
+  await expect(card).toHaveCSS('outline-width', '3px')
+  // El link no dibuja un segundo aro sobre el nombre.
+  await expect(card.getByRole('link')).toHaveCSS('outline-style', 'none')
+})

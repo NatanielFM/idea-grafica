@@ -32,6 +32,12 @@
   box-shadow: var(--focus-ring);
 }
 
+/* Link estirado de ProductCard: el aro de foco se dibuja en toda la tarjeta (has-[a:focus-visible]), no solo en el nombre. */
+a[data-card-link]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
