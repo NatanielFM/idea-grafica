@@ -1,4 +1,4 @@
-import { use, useState } from 'react'
+import { use, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Price from '../components/catalog/Price'
 import ProductGallery from '../components/catalog/ProductGallery'
@@ -22,26 +22,58 @@ import NotFoundPage from './NotFoundPage'
 // Vive aparte para que `key={product.id}` reinicie la cantidad al pasar de un producto a otro.
 function PurchasePanel({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(product.minQuantity)
+  const addRef = useRef<HTMLButtonElement>(null)
+  // Barra fija de compra: aparece solo cuando el botón de la página queda fuera de la vista.
+  const [addVisible, setAddVisible] = useState(true)
+
+  useEffect(() => {
+    const button = addRef.current
+    if (!button) return
+    const observer = new IntersectionObserver(([entry]) =>
+      setAddVisible(entry.isIntersecting),
+    )
+    observer.observe(button)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <div className="mt-6 flex flex-col gap-4 sm:max-w-sm">
-      {product.minQuantity > 1 && (
-        <PostIt>Cantidad mínima: {product.minQuantity} unidades</PostIt>
-      )}
-      <div>
-        <p className="mb-2 text-small font-bold">Cantidad</p>
-        <QuantityStepper
-          value={quantity}
-          onChange={setQuantity}
-          min={product.minQuantity}
-        />
+    <>
+      <div className="mt-6 flex flex-col gap-4 sm:max-w-sm">
+        {product.minQuantity > 1 && (
+          <PostIt>Cantidad mínima: {product.minQuantity} unidades</PostIt>
+        )}
+        <div>
+          <p className="mb-2 text-small font-bold">Cantidad</p>
+          <QuantityStepper
+            value={quantity}
+            onChange={setQuantity}
+            min={product.minQuantity}
+          />
+        </div>
+        <Button ref={addRef} variant="amarillo" className="w-full">
+          Agregar al carrito
+        </Button>
+        <Button variant="whatsapp" className="w-full">
+          Consultar por WhatsApp
+        </Button>
       </div>
-      <Button variant="amarillo" className="w-full">
-        Agregar al carrito
-      </Button>
-      <Button variant="whatsapp" className="w-full">
-        Consultar por WhatsApp
-      </Button>
-    </div>
+
+      {/* Solo en pantallas angostas. pr-[88px] deja libre la esquina donde flota el botón de WhatsApp. */}
+      {!addVisible && (
+        <section
+          aria-label="Comprar"
+          className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t-[1.5px] border-tinta bg-papel p-4 pr-[88px] lg:hidden"
+        >
+          <Price product={product} />
+          <Button
+            variant="amarillo"
+            aria-label={`Agregar ${product.name} al carrito`}
+          >
+            Agregar
+          </Button>
+        </section>
+      )}
+    </>
   )
 }
 

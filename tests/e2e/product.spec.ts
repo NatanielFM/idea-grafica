@@ -172,3 +172,31 @@ test('relacionados: hasta 4, de las mismas categorías, sin el propio', async ({
     section.getByRole('link', { name: p.name, exact: true }),
   ).toHaveCount(0)
 })
+
+test('barra fija de compra: solo en pantallas angostas y cuando el botón no se ve', async ({
+  page,
+  viewport,
+}) => {
+  await page.goto(`/producto/${withoutMinimum.slug}`)
+  const bar = page.getByRole('region', { name: 'Comprar' })
+  const inline = page.getByRole('button', {
+    name: 'Agregar al carrito',
+    exact: true,
+  })
+
+  if (viewport!.width >= 1024) {
+    await expect(inline).toBeInViewport()
+    await expect(bar).toHaveCount(0)
+    return
+  }
+
+  // Arriba, el botón de la página no se ve: aparece la barra con precio y Agregar.
+  await expect(inline).not.toBeInViewport()
+  await expect(bar).toBeVisible()
+  await expect(bar.getByRole('button', { name: /^Agregar/ })).toBeVisible()
+  await expect(bar).toContainText(/\$\s?[\d.]+|Precio a consultar/)
+
+  // Al llegar al botón de la página, la barra se va.
+  await inline.scrollIntoViewIfNeeded()
+  await expect(bar).toHaveCount(0)
+})
