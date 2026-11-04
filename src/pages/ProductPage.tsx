@@ -1,4 +1,4 @@
-import { Fragment, use, useState } from 'react'
+import { use, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Price from '../components/catalog/Price'
 import ProductGallery from '../components/catalog/ProductGallery'
@@ -75,20 +75,23 @@ export default function ProductPage() {
 
       <nav aria-label="Migas de pan">
         <ol className="flex flex-wrap items-center gap-x-2 text-small text-grafito">
-          {crumbs.map((crumb) => (
-            <Fragment key={crumb.to}>
-              <li>
-                <Link
-                  to={crumb.to}
-                  className="inline-flex min-h-11 items-center underline underline-offset-4"
-                >
-                  {crumb.label}
-                </Link>
-              </li>
-              <li aria-hidden="true">/</li>
-            </Fragment>
+          {crumbs.map((crumb, i) => (
+            <li key={crumb.to} className="flex items-center gap-2">
+              {i > 0 && <span aria-hidden="true">/</span>}
+              <Link
+                to={crumb.to}
+                className="inline-flex min-h-11 items-center underline underline-offset-4"
+              >
+                {crumb.label}
+              </Link>
+            </li>
           ))}
-          <li aria-current="page" className="font-bold text-tinta">
+          {/* El separador va pegado al ítem que sigue: si la línea se corta, la barra no queda colgada */}
+          <li
+            aria-current="page"
+            className="flex items-center gap-2 font-bold text-tinta"
+          >
+            <span aria-hidden="true">/</span>
             {product.name}
           </li>
         </ol>

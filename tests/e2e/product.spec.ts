@@ -24,7 +24,7 @@ test('migas de pan, nombre, precio, descripción y categorías', async ({
   await expect(
     crumbs.getByRole('link', { name: category.name }),
   ).toHaveAttribute('href', `/categoria/${category.slug}`)
-  await expect(crumbs.getByRole('listitem').last()).toHaveText(p.name)
+  await expect(crumbs.locator('[aria-current="page"]')).toContainText(p.name)
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(p.name)
   await expect(page.getByText(/\$\s?[\d.]+/).first()).toBeVisible()
