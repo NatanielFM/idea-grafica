@@ -3,7 +3,7 @@ import type { ProductImage as Image } from '../../shared/catalog-schema'
 
 type ProductImageProps = {
   image: Image | undefined
-  /** La primera imagen de la página de producto carga ya; el resto, al acercarse. */
+  /** Las imágenes que se ven al entrar cargan ya y con prioridad; el resto, al acercarse. */
   eager?: boolean
 }
 
@@ -18,6 +18,7 @@ export default function ProductImage({ image, eager }: ProductImageProps) {
           width={600}
           height={600}
           loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : undefined}
           className="size-full object-cover"
         />
       ) : (

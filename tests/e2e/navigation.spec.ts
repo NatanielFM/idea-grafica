@@ -30,6 +30,10 @@ test('recorre inicio, categoría, producto y 404', async ({ page }) => {
     page.getByRole('link', { name: 'Escribinos por WhatsApp', exact: true }),
   ).toBeVisible()
   await expect(page.getByRole('contentinfo')).toContainText(settings.tagline)
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    settings.heroSubtitle,
+  )
 
   await page.goto(`/categoria/${category.slug}`)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -43,6 +47,8 @@ test('recorre inicio, categoría, producto y 404', async ({ page }) => {
   await expect(page).toHaveURL(`/producto/${product.slug}`)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(product.name)
   await expect(page).toHaveTitle(`${product.name} · ${settings.businessName}`)
+  // Al navegar, React reemplaza la descripción: nunca quedan dos.
+  await expect(page.locator('meta[name="description"]')).toHaveCount(1)
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 
   for (const missing of [

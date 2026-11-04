@@ -118,7 +118,7 @@ export default function ProductPage() {
 
   return (
     <div className="mx-auto max-w-page px-4 py-6 md:px-6 lg:px-8 lg:py-10">
-      <PageTitle title={product.name} />
+      <PageTitle title={product.name} description={product.description} />
 
       <nav aria-label="Migas de pan">
         <ol className="flex flex-wrap items-center gap-x-2 text-small text-grafito">

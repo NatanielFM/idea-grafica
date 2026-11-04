@@ -18,7 +18,7 @@ export default function CategoryPage() {
 
   return (
     <div className="mx-auto max-w-page px-4 py-10 md:px-6 lg:px-8 lg:py-16">
-      <PageTitle title={category.name} />
+      <PageTitle title={category.name} description={category.description} />
       <h1 className="font-display text-display-sm">{category.name}</h1>
       {category.description && (
         <p className="mt-3 max-w-prose text-body-lg text-grafito">
@@ -27,7 +27,7 @@ export default function CategoryPage() {
       )}
       <h2 className="sr-only">Productos</h2>
       <div className="mt-8">
-        <ProductGrid products={products} />
+        <ProductGrid products={products} priority />
       </div>
     </div>
   )
