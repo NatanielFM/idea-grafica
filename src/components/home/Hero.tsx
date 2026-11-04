@@ -1,5 +1,8 @@
 import type { Settings } from '../../shared/catalog-schema'
-import { whatsappUrl } from '../../lib/whatsapp'
+import {
+  buildGeneralInquiryMessage,
+  buildWhatsAppUrl,
+} from '../../lib/whatsapp'
 import { ButtonLink } from '../ui/Button'
 import { HeartDoodle, RaysDoodle, SquiggleDoodle } from '../ui/icons'
 import PostIt from '../ui/PostIt'
@@ -27,7 +30,11 @@ export default function Hero({ settings }: { settings: Settings }) {
               Ver catálogo
             </ButtonLink>
             <ButtonLink
-              to={whatsappUrl(settings.whatsappNumber)}
+              to={buildWhatsAppUrl(
+                settings.whatsappNumber,
+                buildGeneralInquiryMessage(settings.businessName),
+              )}
+              aria-label="Escribinos por WhatsApp (se abre en una pestaña nueva)"
               target="_blank"
               rel="noopener noreferrer"
               variant="contorno"

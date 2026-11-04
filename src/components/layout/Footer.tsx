@@ -1,3 +1,7 @@
+import {
+  buildGeneralInquiryMessage,
+  buildWhatsAppUrl,
+} from '../../lib/whatsapp'
 import type { Settings } from '../../shared/catalog-schema'
 import { HeartDoodle, InstagramIcon, WhatsAppIcon } from '../ui/icons'
 import Logo from './Logo'
@@ -33,7 +37,11 @@ export default function Footer({ settings }: { settings: Settings }) {
           </li>
           <li>
             <a
-              href={`https://wa.me/${whatsappNumber}`}
+              href={buildWhatsAppUrl(
+                whatsappNumber,
+                buildGeneralInquiryMessage(businessName),
+              )}
+              aria-label="Escribinos por WhatsApp (se abre en una pestaña nueva)"
               target="_blank"
               rel="noopener noreferrer"
               className={linkClass}

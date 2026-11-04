@@ -10,7 +10,7 @@ import { ButtonLink } from '../components/ui/Button'
 import SectionTitle from '../components/ui/SectionTitle'
 import { cached } from '../lib/cached'
 import { getCategories, getProducts, getSettings } from '../lib/catalog'
-import { whatsappUrl } from '../lib/whatsapp'
+import { buildGeneralInquiryMessage, buildWhatsAppUrl } from '../lib/whatsapp'
 
 const container = 'mx-auto max-w-page px-4 md:px-6 lg:px-8'
 const FEATURED_LIMIT = 4
@@ -96,11 +96,11 @@ export default function HomePage() {
             <EmptyState message="No encontramos eso, pero seguro lo podemos hacer">
               <ButtonLink
                 variant="whatsapp"
-                to={whatsappUrl(
+                to={buildWhatsAppUrl(
                   settings.whatsappNumber,
                   q
                     ? `Hola! Estoy buscando "${q}" y no lo encontré en el catálogo. ¿Me ayudan?`
-                    : 'Hola! Quería hacer una consulta.',
+                    : buildGeneralInquiryMessage(settings.businessName),
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
