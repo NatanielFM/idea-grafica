@@ -9,7 +9,7 @@ Los clientes arman un carrito y el pedido se envía por WhatsApp. No hay pagos o
 
 - WhatsApp: 5493765497890 (formato wa.me: solo dígitos, con 54 y 9)
 - Instagram: https://www.instagram.com/ideagraficaposadas/
-- URL pública: se lee de SITE_URL (Worker) y VITE_SITE_URL (frontend). Por ahora es la URL gratuita workers.dev; más adelante, el dominio propio.
+- URL pública: https://idea-grafica.medinanataniel7.workers.dev (workers.dev, gratuita; más adelante, el dominio propio). Se lee de SITE_URL (Worker, vars en wrangler.jsonc) y VITE_SITE_URL (frontend: .env local y variable de build en Cloudflare). Nunca escribas la URL a mano en el código.
 - Estos valores van en settings y en variables de entorno, nunca escritos en componentes.
 
 ## Sobre mí
