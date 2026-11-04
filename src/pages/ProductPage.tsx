@@ -76,7 +76,7 @@ function PurchasePanel({ product }: { product: Product }) {
       {!addVisible && (
         <section
           aria-label="Comprar"
-          className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t-[1.5px] border-tinta bg-papel p-4 pr-[88px] lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t-[1.5px] border-tinta bg-papel p-4 pr-[88px] md:hidden"
         >
           <Price product={product} />
           <Button
@@ -125,9 +125,10 @@ export default function ProductPage() {
           {crumbs.map((crumb, i) => (
             <li key={crumb.to} className="flex items-center gap-2">
               {i > 0 && <span aria-hidden="true">/</span>}
+              {/* El ::after ensancha el área táctil a 44px sin mover el texto ("Inicio" mide 32px) */}
               <Link
                 to={crumb.to}
-                className="inline-flex min-h-11 items-center underline underline-offset-4"
+                className="relative inline-flex min-h-11 items-center underline underline-offset-4 after:absolute after:inset-y-0 after:-inset-x-1.5 after:content-['']"
               >
                 {crumb.label}
               </Link>
@@ -144,7 +145,7 @@ export default function ProductPage() {
         </ol>
       </nav>
 
-      <div className="mt-2 grid gap-8 lg:grid-cols-[55fr_45fr] lg:gap-12">
+      <div className="mt-2 grid gap-8 md:grid-cols-[55fr_45fr] lg:gap-12">
         <ProductGallery key={product.id} images={product.images} />
 
         <div>

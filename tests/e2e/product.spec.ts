@@ -186,7 +186,7 @@ test('barra fija de compra: solo en pantallas angostas y cuando el botón no se 
     exact: true,
   })
 
-  if (viewport!.width >= 1024) {
+  if (viewport!.width >= 768) {
     await expect(inline).toBeInViewport()
     await expect(bar).toHaveCount(0)
     return
