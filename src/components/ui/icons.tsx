@@ -155,3 +155,28 @@ export function CurvedArrowDoodle(props: IconProps) {
     </svg>
   )
 }
+
+export function TrashIcon(props: IconProps) {
+  return (
+    <StrokeIcon strokeWidth="2" strokeLinejoin="round" {...props}>
+      <path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
+    </StrokeIcon>
+  )
+}
+
+export function CheckIcon(props: IconProps) {
+  return (
+    <StrokeIcon strokeLinejoin="round" {...props}>
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </StrokeIcon>
+  )
+}
+
+export function AlertIcon(props: IconProps) {
+  return (
+    <StrokeIcon strokeWidth="2" {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5v5.5M12 16.5h.01" />
+    </StrokeIcon>
+  )
+}

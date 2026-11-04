@@ -2,6 +2,8 @@ import { Suspense, use } from 'react'
 import { Outlet, ScrollRestoration } from 'react-router'
 import { cached } from '../../lib/cached'
 import { getSettings } from '../../lib/catalog'
+import AddedToast from '../cart/AddedToast'
+import CartDrawer from '../cart/CartDrawer'
 import Footer from './Footer'
 import Header from './Header'
 import Marquee from './Marquee'
@@ -27,6 +29,8 @@ export default function Layout() {
       </main>
       <Footer settings={settings} />
       <WhatsAppFab />
+      <AddedToast />
+      <CartDrawer settings={settings} />
       {/* Scroll arriba al entrar a una página nueva; al volver atrás recupera donde estabas */}
       <ScrollRestoration />
     </div>

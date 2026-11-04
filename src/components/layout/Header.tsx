@@ -1,17 +1,19 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { selectItemCount, useCartStore } from '../../lib/cart-store'
+import { useUiStore } from '../../lib/ui-store'
 import Badge from '../ui/Badge'
 import Button from '../ui/Button'
 import { BagIcon, CloseIcon, SearchIcon } from '../ui/icons'
 import Logo from './Logo'
 import SearchForm from './SearchForm'
 
-// shortcut: el carrito todavía no existe; cuando esté el store de Zustand, este número sale de ahí.
-const cartCount = 0
-
 export default function Header({ businessName }: { businessName: string }) {
   const [searchOpen, setSearchOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
+  const cartCount = useCartStore(selectItemCount)
+  const addedCount = useUiStore((s) => s.addedCount)
+  const openCart = useUiStore((s) => s.openCart)
 
   const closeSearch = () => {
     setSearchOpen(false)
@@ -45,11 +47,18 @@ export default function Header({ businessName }: { businessName: string }) {
           <Button
             variant="contorno"
             size="icon"
-            aria-label={`Ver carrito, ${cartCount} productos`}
+            aria-label={`Ver carrito, ${cartCount} ${cartCount === 1 ? 'producto' : 'productos'}`}
+            aria-haspopup="dialog"
+            data-cart-button
+            onClick={openCart}
             className="relative"
           >
             <BagIcon className="size-5" />
-            <Badge variant="contador" className="absolute -top-1.5 -right-1.5">
+            <Badge
+              variant="contador"
+              pulse={addedCount}
+              className="absolute -top-1.5 -right-1.5"
+            >
               {cartCount}
             </Badge>
           </Button>

@@ -9,6 +9,7 @@ import { ChipLink } from '../components/ui/Chip'
 import PostIt from '../components/ui/PostIt'
 import QuantityStepper from '../components/ui/QuantityStepper'
 import SectionTitle from '../components/ui/SectionTitle'
+import { addProductToCart } from '../lib/cart-actions'
 import { cached } from '../lib/cached'
 import {
   getCategories,
@@ -18,7 +19,6 @@ import {
 import type { Product } from '../shared/catalog-schema'
 import NotFoundPage from './NotFoundPage'
 
-// shortcut: Agregar al carrito y Consultar todavía no hacen nada; se conectan en la fase 2.
 // Vive aparte para que `key={product.id}` reinicie la cantidad al pasar de un producto a otro.
 function PurchasePanel({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(product.minQuantity)
@@ -50,7 +50,12 @@ function PurchasePanel({ product }: { product: Product }) {
             min={product.minQuantity}
           />
         </div>
-        <Button ref={addRef} variant="amarillo" className="w-full">
+        <Button
+          ref={addRef}
+          variant="amarillo"
+          className="w-full"
+          onClick={() => addProductToCart(product, quantity)}
+        >
           Agregar al carrito
         </Button>
         <Button variant="whatsapp" className="w-full">
@@ -68,6 +73,7 @@ function PurchasePanel({ product }: { product: Product }) {
           <Button
             variant="amarillo"
             aria-label={`Agregar ${product.name} al carrito`}
+            onClick={() => addProductToCart(product, quantity)}
           >
             Agregar
           </Button>

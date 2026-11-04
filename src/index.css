@@ -47,3 +47,8 @@ a[data-card-link]:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Con el panel del carrito abierto, la página de atrás no se desplaza */
+body:has(dialog[open]) {
+  overflow: hidden;
+}

@@ -21,7 +21,10 @@ export const CartItemSchema = z.object({
 export type CartItem = z.infer<typeof CartItemSchema>
 
 /** Del producto del catálogo al ítem del carrito (la cantidad nunca baja de minQuantity). */
-export const toCartItem = (product: Product, quantity: number): CartItem => ({
+export const toCartItem = (
+  product: Product,
+  quantity: number,
+): Omit<CartItem, 'detail'> => ({
   productId: product.id,
   slug: product.slug,
   name: product.name,
@@ -30,7 +33,6 @@ export const toCartItem = (product: Product, quantity: number): CartItem => ({
   minQuantity: product.minQuantity,
   quantity: Math.max(product.minQuantity, quantity),
   imageUrl: product.images[0]?.url ?? null,
-  detail: '',
 })
 
 export const lineTotal = (item: CartItem): number | null =>

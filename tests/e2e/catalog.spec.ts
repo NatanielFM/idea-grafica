@@ -143,7 +143,10 @@ test('el buscador filtra, y ?cat= y ?q= abren la home ya filtrada', async ({
   await expect(catalogCards(page).first().getByRole('link')).toHaveText(
     inCat.name,
   )
-  await expect(page.getByRole('status')).toContainText(inCat.name)
+  // El aviso del carrito también es un status (vacío), por eso se filtra por el texto del resultado.
+  await expect(
+    page.getByRole('status').filter({ hasText: 'resultados para' }),
+  ).toContainText(inCat.name)
   await expect(
     chipsGroup(page).getByRole('button', { name: category.name }),
   ).toHaveAttribute('aria-pressed', 'true')
