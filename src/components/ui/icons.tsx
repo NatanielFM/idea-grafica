@@ -40,3 +40,75 @@ export function MinusIcon(props: IconProps) {
     </StrokeIcon>
   )
 }
+
+export function SearchIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m16.5 16.5 4.5 4.5" />
+    </StrokeIcon>
+  )
+}
+
+export function CloseIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </StrokeIcon>
+  )
+}
+
+export function BagIcon(props: IconProps) {
+  return (
+    <StrokeIcon strokeLinejoin="round" {...props}>
+      <path d="M5 8h14l-1 12H6Z" />
+      <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+    </StrokeIcon>
+  )
+}
+
+export function InstagramIcon(props: IconProps) {
+  return (
+    <StrokeIcon strokeWidth="2" {...props}>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="M17.5 6.5h.01" />
+    </StrokeIcon>
+  )
+}
+
+// Garabatos de marca (DESIGN.md): trazo de fibra; el color lo da currentColor.
+export function HeartDoodle(props: IconProps) {
+  return (
+    <StrokeIcon
+      strokeWidth="2"
+      strokeLinejoin="round"
+      fill="currentColor"
+      {...props}
+    >
+      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+    </StrokeIcon>
+  )
+}
+
+/** La bombita del logo: contorno currentColor, relleno Amarillo Idea, rayitos alrededor. */
+export function BombitaIcon(props: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        className="fill-amarillo"
+        d="M18.5 32.5A11 11 0 1 1 29.5 32.5L29 36H19Z"
+      />
+      <path d="M19.5 40h9M21.5 44h5M24 2.5v4M9.5 8.5l2.8 2.8M38.5 8.5l-2.8 2.8M3.5 22h4M40.5 22h4" />
+    </svg>
+  )
+}

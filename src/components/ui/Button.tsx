@@ -1,10 +1,11 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
+import { Link, type LinkProps } from 'react-router'
 import { cn } from '../../lib/cn'
 import { WhatsAppIcon } from './icons'
 
 type Variant = 'tinta' | 'amarillo' | 'contorno' | 'whatsapp'
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type ButtonProps = ComponentProps<'button'> & {
   variant?: Variant
   /** 'icon' = círculo de 44px (requiere aria-label). */
   size?: 'default' | 'icon'
@@ -18,6 +19,11 @@ const variants: Record<Variant, string> = {
   contorno: 'bg-blanco text-tinta',
   whatsapp: 'bg-tinta text-blanco',
 }
+
+const base = cn(
+  'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-pill border-[1.5px] border-tinta text-[15px] leading-none font-extrabold',
+  'transition-[box-shadow,translate] duration-150',
+)
 
 export default function Button({
   variant = 'tinta',
@@ -33,8 +39,7 @@ export default function Button({
     <button
       type={type}
       className={cn(
-        'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-pill border-[1.5px] border-tinta text-[15px] leading-none font-extrabold',
-        'transition-[box-shadow,translate] duration-150',
+        base,
         // hover: sombra sello + sube 2px; presionado: sin sombra y baja 1px
         'enabled:hover:-translate-x-0.5 enabled:hover:-translate-y-0.5 enabled:hover:shadow-sello',
         'enabled:active:translate-x-px enabled:active:translate-y-px enabled:active:shadow-none',
@@ -50,5 +55,25 @@ export default function Button({
       )}
       {children}
     </button>
+  )
+}
+
+/** Mismo aspecto que Button pero navega (un <a> no tiene :enabled, por eso el hover va sin ese prefijo). */
+export function ButtonLink({
+  variant = 'tinta',
+  className,
+  ...props
+}: LinkProps & { variant?: Variant }) {
+  return (
+    <Link
+      className={cn(
+        base,
+        'px-5 py-3 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-sello',
+        'active:translate-x-px active:translate-y-px active:shadow-none',
+        variants[variant],
+        className,
+      )}
+      {...props}
+    />
   )
 }

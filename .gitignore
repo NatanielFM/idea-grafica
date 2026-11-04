@@ -32,3 +32,7 @@ dist-ssr
 
 # Playwright MCP (capturas y logs locales)
 .playwright-mcp
+
+# Playwright (resultados de los tests e2e)
+test-results
+playwright-report
