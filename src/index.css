@@ -12,6 +12,15 @@
 @import './styles/theme.css';
 
 @layer base {
+  /*
+   * Al moverse con Tab, el navegador deja el foco fuera de lo que está fijo (WCAG 2.4.11):
+   * arriba el header (64px) + los chips pegajosos del catálogo (64px); abajo el botón flotante de WhatsApp (72px).
+   */
+  html {
+    scroll-padding-top: 136px;
+    scroll-padding-bottom: 88px;
+  }
+
   body {
     background: var(--color-papel);
     color: var(--color-tinta);

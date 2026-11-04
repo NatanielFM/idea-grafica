@@ -70,10 +70,11 @@ export default function HomePage() {
         <HowToOrder />
       </div>
 
+      {/* -scroll-mt-14 descuenta parte del scroll-padding-top de 136px: el link #catalogo cae justo bajo el header, como antes */}
       <section
         id="catalogo"
         aria-labelledby="titulo-catalogo"
-        className={`${container} scroll-mt-20 py-10 lg:py-16`}
+        className={`${container} -scroll-mt-14 py-10 lg:py-16`}
       >
         <SectionTitle id="titulo-catalogo">Catálogo</SectionTitle>
         {/* Pegajosos: quedan bajo el header mientras se recorre la grilla */}
