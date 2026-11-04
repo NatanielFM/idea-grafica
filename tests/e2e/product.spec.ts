@@ -79,7 +79,7 @@ test('cantidad mínima: aviso y stepper que no baja del mínimo', async ({
   test.skip(!other, 'no hay un relacionado con otro mínimo')
   await page
     .getByRole('region', { name: 'Productos relacionados' })
-    .getByRole('link', { name: other!.name })
+    .getByRole('link', { name: other!.name, exact: true })
     .click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(other!.name)
   await expect(quantity).toHaveText(String(other!.minQuantity))
@@ -100,7 +100,9 @@ test('botones de compra visibles', async ({ page }) => {
     page.getByRole('button', { name: 'Agregar al carrito' }),
   ).toBeVisible()
   await expect(
-    page.getByRole('button', { name: 'Consultar por WhatsApp', exact: true }),
+    page.getByRole('link', {
+      name: `Consultar por WhatsApp sobre ${withoutMinimum.name} (se abre en una pestaña nueva)`,
+    }),
   ).toBeVisible()
 })
 

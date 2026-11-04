@@ -4,13 +4,14 @@ import Price from '../components/catalog/Price'
 import ProductGallery from '../components/catalog/ProductGallery'
 import ProductGrid from '../components/catalog/ProductGrid'
 import PageTitle from '../components/layout/PageTitle'
-import Button from '../components/ui/Button'
+import Button, { ButtonLink } from '../components/ui/Button'
 import { ChipLink } from '../components/ui/Chip'
 import PostIt from '../components/ui/PostIt'
 import QuantityStepper from '../components/ui/QuantityStepper'
 import SectionTitle from '../components/ui/SectionTitle'
 import { addProductToCart } from '../lib/cart-actions'
 import { cached } from '../lib/cached'
+import { useProductInquiryUrl } from '../lib/use-whatsapp'
 import {
   getCategories,
   getProductBySlug,
@@ -22,6 +23,7 @@ import NotFoundPage from './NotFoundPage'
 // Vive aparte para que `key={product.id}` reinicie la cantidad al pasar de un producto a otro.
 function PurchasePanel({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(product.minQuantity)
+  const inquiryUrl = useProductInquiryUrl(product, quantity)
   const addRef = useRef<HTMLButtonElement>(null)
   // Barra fija de compra: aparece solo cuando el botón de la página queda fuera de la vista.
   const [addVisible, setAddVisible] = useState(true)
@@ -58,9 +60,16 @@ function PurchasePanel({ product }: { product: Product }) {
         >
           Agregar al carrito
         </Button>
-        <Button variant="whatsapp" className="w-full">
+        <ButtonLink
+          to={inquiryUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="whatsapp"
+          className="w-full"
+          aria-label={`Consultar por WhatsApp sobre ${product.name} (se abre en una pestaña nueva)`}
+        >
           Consultar por WhatsApp
-        </Button>
+        </ButtonLink>
       </div>
 
       {/* Solo en pantallas angostas. pr-[88px] deja libre la esquina donde flota el botón de WhatsApp. */}

@@ -133,16 +133,16 @@ test('el buscador filtra, y ?cat= y ?q= abren la home ya filtrada', async ({
   await expect(page).toHaveURL(`/?q=${encodeURIComponent(word)}#catalogo`)
   await expect(
     catalogCards(page).filter({
-      has: page.getByRole('link', { name: target.name }),
+      has: page.getByRole('link', { name: target.name, exact: true }),
     }),
   ).toHaveCount(1)
 
   // Link compartido con categoría y búsqueda.
   const inCat = inCategory[0]
   await page.goto(`/?cat=${category.slug}&q=${encodeURIComponent(inCat.name)}`)
-  await expect(catalogCards(page).first().getByRole('link')).toHaveText(
-    inCat.name,
-  )
+  await expect(
+    catalogCards(page).first().locator('[data-card-link]'),
+  ).toHaveText(inCat.name)
   // El aviso del carrito también es un status (vacío), por eso se filtra por el texto del resultado.
   await expect(
     page.getByRole('status').filter({ hasText: 'resultados para' }),
@@ -166,7 +166,7 @@ test('sin resultados: estado vacío con WhatsApp y salida', async ({ page }) => 
   await page.goto('/?q=zzzzzz')
   await expect(page.getByText('No encontramos eso')).toBeVisible()
   await expect(
-    page.getByRole('link', { name: 'Consultar por WhatsApp' }),
+    page.getByRole('link', { name: 'Consultar por WhatsApp', exact: true }),
   ).toHaveAttribute(
     'href',
     new RegExp(`^https://wa\\.me/${settings.whatsappNumber}\\?text=.*zzzzzz`),
@@ -196,7 +196,7 @@ test('tarjeta: precio en sus tres formas, badge y botones', async ({
     card(ask.slug).getByRole('button', { name: 'Agregar' }),
   ).toBeVisible()
   await expect(
-    card(ask.slug).getByRole('button', { name: /Consultar por WhatsApp/ }),
+    card(ask.slug).getByRole('link', { name: /Consultar por WhatsApp/ }),
   ).toBeVisible()
   await expect(card(featuredShown[0].slug)).toContainText('Destacado')
 })
@@ -221,9 +221,12 @@ test('tarjeta: con el teclado el aro de foco rodea toda la tarjeta', async ({
 }) => {
   await page.goto('/')
   const card = catalogCards(page).first()
-  await card.getByRole('link').focus()
+  await card.locator('[data-card-link]').focus()
   await expect(card).toHaveCSS('outline-style', 'solid')
   await expect(card).toHaveCSS('outline-width', '3px')
   // El link no dibuja un segundo aro sobre el nombre.
-  await expect(card.getByRole('link')).toHaveCSS('outline-style', 'none')
+  await expect(card.locator('[data-card-link]')).toHaveCSS(
+    'outline-style',
+    'none',
+  )
 })

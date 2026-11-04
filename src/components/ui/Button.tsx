@@ -62,17 +62,23 @@ export default function Button({
 /** Mismo aspecto que Button pero navega (un <a> no tiene :enabled, por eso el hover va sin ese prefijo). */
 export function ButtonLink({
   variant = 'tinta',
+  size = 'default',
   icon,
   className,
   children,
   ...props
-}: LinkProps & { variant?: Variant; icon?: ReactNode }) {
+}: LinkProps & {
+  variant?: Variant
+  size?: 'default' | 'icon'
+  icon?: ReactNode
+}) {
   const lead = icon ?? (variant === 'whatsapp' ? <WhatsAppIcon /> : null)
   return (
     <Link
       className={cn(
         base,
-        'px-5 py-3 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-sello',
+        size === 'icon' ? 'size-11 shrink-0 p-0' : 'px-5 py-3',
+        'hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-sello',
         'active:translate-x-px active:translate-y-px active:shadow-none',
         variants[variant],
         className,

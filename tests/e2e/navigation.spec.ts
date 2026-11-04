@@ -27,7 +27,7 @@ test('recorre inicio, categoría, producto y 404', async ({ page }) => {
     page.getByRole('button', { name: 'Ver carrito, 0 productos' }),
   ).toBeVisible()
   await expect(
-    page.getByRole('button', { name: 'Escribinos por WhatsApp' }),
+    page.getByRole('link', { name: 'Escribinos por WhatsApp', exact: true }),
   ).toBeVisible()
   await expect(page.getByRole('contentinfo')).toContainText(settings.tagline)
 
@@ -39,7 +39,7 @@ test('recorre inicio, categoría, producto y 404', async ({ page }) => {
 
   // Bajamos hasta el fondo y al entrar al producto la página tiene que arrancar arriba.
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
-  await page.getByRole('link', { name: product.name }).click()
+  await page.getByRole('link', { name: product.name, exact: true }).click()
   await expect(page).toHaveURL(`/producto/${product.slug}`)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(product.name)
   await expect(page).toHaveTitle(`${product.name} · ${settings.businessName}`)
