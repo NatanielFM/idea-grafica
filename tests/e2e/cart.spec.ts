@@ -24,6 +24,14 @@ test('Agregar en la tarjeta suma minQuantity unidades, avisa y anima el contador
 
   const toast = toastOf(page)
   await expect(toast).toContainText('Agregado al carrito')
+  // El aviso dice qué se agregó y cuántas unidades (la cantidad mínima).
+  await expect(toast).toContainText(
+    `${withMinimum.minQuantity} × ${withMinimum.name}`,
+  )
+  // La tarjeta muestra el mínimo antes de agregar.
+  await expect(
+    page.getByRole('article').filter({ hasText: withMinimum.name }).first(),
+  ).toContainText(`Mínimo ${withMinimum.minQuantity} unidades`)
   await expect(cartButton(page)).toHaveAccessibleName('Ver carrito, 1 producto')
   // El contador rebota: la clase de la animación aparece al agregar.
   await expect(cartButton(page).locator('.animate-rebote')).toHaveCount(1)
@@ -143,4 +151,64 @@ test('quitar, cantidad mínima y detalle en el panel', async ({ page }) => {
     'Ver carrito, 0 productos',
   )
   expect(min).toBeGreaterThan(1)
+})
+
+test('el aviso no se va mientras el mouse o el foco están encima', async ({
+  page,
+  viewport,
+}) => {
+  test.skip(viewport!.width < 768, 'sin mouse en el celular')
+  await page.goto('/')
+  await page
+    .getByRole('button', {
+      name: `Agregar ${plain.name} al carrito`,
+      exact: true,
+    })
+    .first()
+    .click()
+  await toastOf(page).getByRole('button', { name: 'Ver carrito' }).hover()
+  await page.waitForTimeout(3600)
+  await expect(toastOf(page)).toContainText('Agregado al carrito')
+  await page.mouse.move(5, 5)
+  await expect(toastOf(page)).toHaveText('', { timeout: 5000 })
+})
+
+test('subtotal por ítem y deshacer al quitar (con el detalle intacto)', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page
+    .getByRole('button', {
+      name: `Agregar ${withMinimum.name} al carrito`,
+      exact: true,
+    })
+    .first()
+    .click()
+  await cartButton(page).click()
+  const money = (n: number) =>
+    new Intl.NumberFormat('es-AR', {
+      style: 'currency',
+      currency: 'ARS',
+      maximumFractionDigits: 0,
+    })
+      .format(n)
+      .replace(/\u00a0/g, ' ')
+  const subtotal = withMinimum.price! * withMinimum.minQuantity
+  await expect(drawer(page)).toContainText(
+    `Subtotal: ${withMinimum.priceFrom ? 'Desde ' : ''}${money(subtotal)}`,
+  )
+
+  await drawer(page).getByText('Agregar detalle de personalización').click()
+  await drawer(page)
+    .getByLabel(/^Detalle de personalización de/)
+    .fill('con nombre Sofía')
+  await drawer(page)
+    .getByRole('button', { name: `Quitar ${withMinimum.name} del carrito` })
+    .click()
+  await expect(drawer(page)).toContainText('Tu carrito está vacío')
+  await drawer(page).getByRole('button', { name: 'Deshacer' }).click()
+  await expect(drawer(page)).not.toContainText('Tu carrito está vacío')
+  await expect(
+    drawer(page).getByLabel(/^Detalle de personalización de/),
+  ).toHaveValue('con nombre Sofía')
 })

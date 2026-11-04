@@ -6,9 +6,11 @@ type UiState = {
   /** Sube con cada "Agregar", aunque el producto ya estuviera: hace que el contador del header rebote. */
   addedCount: number
   toastVisible: boolean
+  /** Segunda línea del aviso: qué se agregó y cuántas unidades. */
+  toastDetail: string
   openCart: () => void
   closeCart: () => void
-  notifyAdded: () => void
+  notifyAdded: (detail: string) => void
   dismissToast: () => void
 }
 
@@ -16,12 +18,14 @@ export const useUiStore = create<UiState>()((set) => ({
   cartOpen: false,
   addedCount: 0,
   toastVisible: false,
+  toastDetail: '',
   openCart: () => set({ cartOpen: true, toastVisible: false }),
   closeCart: () => set({ cartOpen: false }),
-  notifyAdded: () =>
+  notifyAdded: (toastDetail) =>
     set(({ addedCount }) => ({
       addedCount: addedCount + 1,
       toastVisible: true,
+      toastDetail,
     })),
   dismissToast: () => set({ toastVisible: false }),
 }))

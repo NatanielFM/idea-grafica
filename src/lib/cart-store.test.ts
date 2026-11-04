@@ -127,6 +127,23 @@ describe('removeItem y clear', () => {
     expect(state().items.map((i) => i.productId)).toEqual(['p2'])
   })
 
+  it('restoreItem vuelve a poner el ítem quitado, con su detalle y en su lugar', () => {
+    state().addItem(cards)
+    state().addItem(bags)
+    state().updateDetail('p1', 'tonos pastel')
+    const removed = state().items[0]
+    state().removeItem('p1')
+    state().restoreItem(removed, 0)
+    expect(state().items.map((i) => i.productId)).toEqual(['p1', 'p2'])
+    expect(state().items[0].detail).toBe('tonos pastel')
+  })
+
+  it('restoreItem no duplica un ítem que ya está', () => {
+    state().addItem(cards)
+    state().restoreItem({ ...cards, detail: '' }, 0)
+    expect(state().items).toHaveLength(1)
+  })
+
   it('clear vacía los ítems pero conserva el nombre del cliente', () => {
     state().addItem(cards)
     state().setCustomerName('Ana')

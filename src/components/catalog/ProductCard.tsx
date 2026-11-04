@@ -35,6 +35,11 @@ export default function ProductCard({ product }: { product: Product }) {
 
       <div className="mt-auto pt-3">
         <Price product={product} />
+        {product.minQuantity > 1 && (
+          <p className="mt-0.5 text-caption text-lapiz">
+            Mínimo {product.minQuantity} unidades
+          </p>
+        )}
         <div className="relative z-10 mt-3 flex gap-2">
           <Button
             variant="amarillo"

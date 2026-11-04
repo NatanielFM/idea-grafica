@@ -18,6 +18,8 @@ type CartState = {
   updateQuantity: (productId: string, quantity: number) => void
   updateDetail: (productId: string, detail: string) => void
   removeItem: (productId: string) => void
+  /** Deshacer de "quitar": vuelve a poner el ítem (con su detalle) en su posición. */
+  restoreItem: (item: CartItem, index: number) => void
   clear: () => void
   setCustomerName: (name: string) => void
 }
@@ -78,6 +80,13 @@ export const useCartStore = create<CartState>()(
         set(({ items }) => ({
           items: items.filter((i) => i.productId !== productId),
         })),
+
+      restoreItem: (item, index) =>
+        set(({ items }) =>
+          items.some((i) => i.productId === item.productId)
+            ? {}
+            : { items: items.toSpliced(index, 0, item) },
+        ),
 
       clear: () => set({ items: [] }),
 

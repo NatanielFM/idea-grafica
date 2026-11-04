@@ -140,11 +140,24 @@ test('pedido completo: agregar 3, recargar, cambiar cantidades, validar el nombr
   )
   await popup.close()
 
-  // "Mantenerlo" conserva el carrito; "Vaciar carrito" lo vacía.
+  // La pregunta no aparece hasta que la clienta vuelve de WhatsApp (la página vuelve a estar visible);
+  // mientras tanto queda el link para reabrirlo. Acá se simula el regreso con el evento.
+  const question = drawer(page).getByText(
+    '¿Pudiste enviar el pedido por WhatsApp?',
+  )
+  await expect(question).toHaveCount(0)
   await expect(
-    drawer(page).getByText('¿Pudiste enviar el pedido por WhatsApp?'),
-  ).toBeVisible()
-  await drawer(page).getByRole('button', { name: 'Mantenerlo' }).click()
+    drawer(page).getByRole('link', { name: /Abrilo de nuevo/ }),
+  ).toHaveAttribute('rel', /noopener/)
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event('visibilitychange')),
+  )
+  await expect(question).toBeVisible()
+
+  // "No, volver al pedido" (el primario) conserva el carrito; "Sí, lo envié" lo vacía.
+  await drawer(page)
+    .getByRole('button', { name: 'No, volver al pedido' })
+    .click()
   await expect(row(priced.name)).toBeVisible()
   await expect(confirm).toBeVisible()
 
@@ -153,7 +166,10 @@ test('pedido completo: agregar 3, recargar, cambiar cantidades, validar el nombr
     confirm.click(),
   ])
   await again.close()
-  await drawer(page).getByRole('button', { name: 'Vaciar carrito' }).click()
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event('visibilitychange')),
+  )
+  await drawer(page).getByRole('button', { name: 'Sí, lo envié' }).click()
   await expect(drawer(page)).toContainText('Tu carrito está vacío')
   await expect(cartButton(page)).toHaveAccessibleName(
     'Ver carrito, 0 productos',

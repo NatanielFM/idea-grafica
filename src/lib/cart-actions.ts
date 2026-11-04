@@ -5,6 +5,7 @@ import { useUiStore } from './ui-store'
 
 /** Agrega al carrito y avisa (toast + rebote del contador). Lo usan la tarjeta y la página de producto. */
 export function addProductToCart(product: Product, quantity: number) {
-  useCartStore.getState().addItem(toCartItem(product, quantity))
-  useUiStore.getState().notifyAdded()
+  const item = toCartItem(product, quantity)
+  useCartStore.getState().addItem(item)
+  useUiStore.getState().notifyAdded(`${item.quantity} × ${item.name}`)
 }

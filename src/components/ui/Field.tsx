@@ -7,6 +7,8 @@ type FieldProps = {
   label: string
   /** "(opcional)" al lado de la etiqueta. */
   optional?: boolean
+  /** Ayuda debajo del control, en Lápiz 13px. */
+  help?: string
   error?: string
   children: ReactNode
 }
@@ -16,6 +18,7 @@ export default function Field({
   id,
   label,
   optional,
+  help,
   error,
   children,
 }: FieldProps) {
@@ -28,6 +31,7 @@ export default function Field({
         )}
       </label>
       {children}
+      {help && <p className="mt-1 text-[13px] text-lapiz">{help}</p>}
       {error && (
         <p
           id={`${id}-error`}

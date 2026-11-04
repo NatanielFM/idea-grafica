@@ -8,6 +8,7 @@ import {
   useCartStore,
 } from '../../lib/cart-store'
 import { formatPrice } from '../../lib/format-price'
+import type { CartItem } from '../../lib/cart-item'
 import { OrderFormSchema, type OrderForm } from '../../lib/order-form'
 import { SITE_URL } from '../../lib/site'
 import { useUiStore } from '../../lib/ui-store'
@@ -31,15 +32,27 @@ export default function CartDrawer({ settings }: { settings: Settings }) {
   const customerName = useCartStore((s) => s.customerName)
   const setCustomerName = useCartStore((s) => s.setCustomerName)
   const clear = useCartStore((s) => s.clear)
+  const removeItem = useCartStore((s) => s.removeItem)
+  const restoreItem = useCartStore((s) => s.restoreItem)
   const count = useCartStore(selectItemCount)
   const total = useCartStore(selectEstimatedTotal)
   const hasUnpriced = useCartStore(selectHasUnpricedItems)
-  // Link de WhatsApp del pedido ya enviado: mientras exista, el pie pregunta si pudo enviarlo.
-  const [sentUrl, setSentUrl] = useState<string | null>(null)
+  // Después de confirmar: 'opened' = se abrió WhatsApp en otra pestaña; 'asking' = la clienta volvió y se le
+  // pregunta si pudo enviarlo. Preguntar antes de que vuelva podía vaciarle el carrito con el envío sin hacer.
+  const [sent, setSent] = useState<{
+    url: string
+    phase: 'opened' | 'asking'
+  } | null>(null)
+  // Último ítem quitado, para ofrecer "Deshacer" un rato.
+  const [removed, setRemoved] = useState<{
+    item: CartItem
+    index: number
+  } | null>(null)
 
   const form = useForm<OrderForm>({
     resolver: zodResolver(OrderFormSchema),
     defaultValues: { name: customerName, comments: '' },
+    mode: 'onTouched', // el error del nombre aparece al salir del campo, no solo al confirmar
   })
   const { errors } = form.formState
 
@@ -50,20 +63,46 @@ export default function CartDrawer({ settings }: { settings: Settings }) {
     if (!open && dialog.open) dialog.close()
   }, [open])
 
+  const phase = sent?.phase
   useEffect(() => {
-    if (sentUrl) promptRef.current?.focus() // el botón de confirmar desaparece: el foco pasa a la pregunta
-  }, [sentUrl])
+    if (phase !== 'opened') return
+    // Al volver de WhatsApp (otra pestaña o app) la página vuelve a estar visible: ahí se pregunta.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible')
+        setSent((current) => current && { ...current, phase: 'asking' })
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [phase])
+
+  useEffect(() => {
+    if (phase === 'asking') promptRef.current?.focus() // el botón de confirmar desaparece: el foco pasa a la pregunta
+  }, [phase])
+
+  useEffect(() => {
+    if (!removed) return
+    const timer = setTimeout(() => setRemoved(null), 8000)
+    return () => clearTimeout(timer)
+  }, [removed])
+
+  const handleRemove = (item: CartItem) => {
+    setRemoved({
+      item,
+      index: items.findIndex((i) => i.productId === item.productId),
+    })
+    removeItem(item.productId)
+  }
 
   const onSubmit = (values: OrderForm) => {
     setCustomerName(values.name)
     const message = buildOrderMessage(items, values, settings, SITE_URL)
     const url = buildWhatsAppUrl(settings.whatsappNumber, message)
     window.open(url, '_blank', 'noopener,noreferrer')
-    setSentUrl(url)
+    setSent({ url, phase: 'opened' })
   }
 
   const finish = (emptyCart: boolean) => {
-    setSentUrl(null)
+    setSent(null)
     if (!emptyCart) return
     clear()
     form.reset({ name: customerName, comments: '' })
@@ -77,7 +116,8 @@ export default function CartDrawer({ settings }: { settings: Settings }) {
       aria-labelledby="carrito-titulo"
       onClose={() => {
         closeCart()
-        setSentUrl(null)
+        setSent(null)
+        setRemoved(null)
         // El foco vuelve al botón del carrito, aunque el panel se haya abierto desde el aviso "Ver carrito".
         document.querySelector<HTMLElement>('[data-cart-button]')?.focus()
       }}
@@ -112,6 +152,26 @@ export default function CartDrawer({ settings }: { settings: Settings }) {
           </Button>
         </div>
 
+        <div role="status">
+          {removed && (
+            <div className="flex items-center justify-between gap-3 border-b border-borde bg-amarillo-suave py-1 pr-2 pl-4 text-small font-bold">
+              <span className="min-w-0 truncate">
+                Quitaste {removed.item.name}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  restoreItem(removed.item, removed.index)
+                  setRemoved(null)
+                }}
+                className="min-h-11 shrink-0 cursor-pointer rounded-pill px-3 font-extrabold underline underline-offset-4"
+              >
+                Deshacer
+              </button>
+            </div>
+          )}
+        </div>
+
         {items.length === 0 ? (
           <div className="flex-1 overflow-y-auto">
             <EmptyState message="Tu carrito está vacío… ¡por ahora!">
@@ -129,7 +189,11 @@ export default function CartDrawer({ settings }: { settings: Settings }) {
             <div className="flex-1 overflow-y-auto px-4 py-4">
               <ul>
                 {items.map((item) => (
-                  <CartLine key={item.productId} item={item} />
+                  <CartLine
+                    key={item.productId}
+                    item={item}
+                    onRemove={handleRemove}
+                  />
                 ))}
               </ul>
 
@@ -157,11 +221,12 @@ export default function CartDrawer({ settings }: { settings: Settings }) {
                   id="pedido-comentarios"
                   label="Comentarios"
                   optional
+                  help="Para todo el pedido: fecha, retiro o envío. Lo de cada producto va en su detalle."
                   error={errors.comments?.message}
                 >
                   <textarea
                     id="pedido-comentarios"
-                    rows={3}
+                    rows={2}
                     placeholder="Ej.: lo necesito para el 20/11"
                     aria-invalid={errors.comments ? true : undefined}
                     aria-describedby={
@@ -174,58 +239,59 @@ export default function CartDrawer({ settings }: { settings: Settings }) {
               </div>
             </div>
 
-            <div className="shrink-0 border-t-[1.5px] border-tinta bg-papel px-4 pt-3 pb-4">
+            <div className="shrink-0 border-t-[1.5px] border-tinta bg-papel px-4 pt-2 pb-3">
               <div className="flex items-baseline justify-between gap-3">
                 <p className="font-bold">Total estimado</p>
                 <p className="text-price font-extrabold tabular-nums">
                   {total > 0 ? formatPrice(total) : 'A confirmar'}
                 </p>
               </div>
-              {hasUnpriced && total > 0 && (
-                <p className="text-right text-small font-bold text-grafito">
-                  + productos a consultar
-                </p>
-              )}
-              <p className="mt-1 text-[13px] text-lapiz">
+              <p className="text-[13px] text-lapiz">
+                {hasUnpriced && total > 0 && '+ productos a consultar. '}
                 Los precios finales se confirman por WhatsApp
               </p>
 
-              {sentUrl ? (
+              {sent?.phase === 'asking' ? (
                 <div
                   ref={promptRef}
                   tabIndex={-1}
                   role="group"
                   aria-label="Confirmar envío del pedido"
-                  className="mt-3 outline-none"
+                  className="mt-2 outline-none"
                 >
                   <p className="font-bold">
                     ¿Pudiste enviar el pedido por WhatsApp?
                   </p>
+                  {/* El botón primario es el que no borra nada */}
                   <div className="mt-2 grid grid-cols-2 gap-2">
-                    <Button variant="tinta" onClick={() => finish(true)}>
-                      Vaciar carrito
+                    <Button variant="tinta" onClick={() => finish(false)}>
+                      No, volver al pedido
                     </Button>
-                    <Button variant="contorno" onClick={() => finish(false)}>
-                      Mantenerlo
+                    <Button variant="contorno" onClick={() => finish(true)}>
+                      Sí, lo envié
                     </Button>
                   </div>
-                  <a
-                    href={sentUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-1 inline-flex min-h-11 items-center text-small font-bold underline underline-offset-4"
-                  >
-                    ¿No se abrió WhatsApp? Abrilo de nuevo
-                  </a>
                 </div>
               ) : (
-                <Button
-                  type="submit"
-                  variant="whatsapp"
-                  className="mt-3 w-full"
-                >
-                  Confirmar pedido por WhatsApp
-                </Button>
+                <>
+                  <Button
+                    type="submit"
+                    variant="whatsapp"
+                    className="mt-2 w-full"
+                  >
+                    Confirmar pedido por WhatsApp
+                  </Button>
+                  {sent && (
+                    <a
+                      href={sent.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center text-small font-bold underline underline-offset-4"
+                    >
+                      ¿No se abrió WhatsApp? Abrilo de nuevo
+                    </a>
+                  )}
+                </>
               )}
             </div>
           </form>
