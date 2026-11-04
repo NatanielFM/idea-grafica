@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+/* Fuentes autoalojadas (@fontsource): solo subconjunto latin y los pesos que usa DESIGN.md */
+@import '@fontsource/kaushan-script/latin-400.css';
+@import '@fontsource/caveat/latin-600.css';
+@import '@fontsource/caveat/latin-700.css';
+@import '@fontsource/nunito/latin-400.css';
+@import '@fontsource/nunito/latin-600.css';
+@import '@fontsource/nunito/latin-700.css';
+@import '@fontsource/nunito/latin-800.css';
+
+@import './styles/theme.css';
+
+@layer base {
+  body {
+    background: var(--color-papel);
+    color: var(--color-tinta);
+    font-family: var(--font-ui);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+}
+
+/*
+ * Foco visible (DESIGN.md): amarillo + aro Tinta para que se vea sobre fondos amarillos. Nunca se quita.
+ * Va FUERA de @layer: en CSS, lo que no está en una capa le gana a las capas (como !important de orden, sin serlo).
+ * Si estuviera en base, hover:shadow-sello (utilities) le pisaría el aro negro.
+ */
+:focus-visible {
+  outline: 3px solid var(--color-amarillo);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
