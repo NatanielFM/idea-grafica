@@ -17,6 +17,12 @@ const outOfCategory = visibleProducts.find(
   (p) => !p.categoryIds.includes(category.id),
 )!
 const hiddenCategory = categories.find((c) => !c.isVisible)!
+// La home muestra 4 destacados y el catálogo sin filtro no los repite.
+const featuredShown = visibleProducts
+  .filter((p) => p.isFeatured)
+  .sort((a, b) => a.sortOrder - b.sortOrder)
+  .slice(0, 4)
+const unfilteredCount = visibleProducts.length - featuredShown.length
 
 const catalogCards = (page: Page) =>
   page.locator('#catalogo').getByRole('article')
@@ -52,14 +58,14 @@ test('la home arma hero, chips, destacados y cómo pedir desde los datos', async
 
   await expect(
     page.getByRole('region', { name: 'Destacados' }).getByRole('article'),
-  ).toHaveCount(visibleProducts.filter((p) => p.isFeatured).length)
+  ).toHaveCount(featuredShown.length)
   await expect(
     page.getByRole('heading', { level: 2, name: 'Cómo pedir' }),
   ).toBeVisible()
   await expect(
     page.getByRole('listitem').filter({ hasText: 'Armá tu pedido' }),
   ).toBeVisible()
-  await expect(catalogCards(page)).toHaveCount(visibleProducts.length)
+  await expect(catalogCards(page)).toHaveCount(unfilteredCount)
 
   // "Ver catálogo" baja hasta el catálogo.
   await page.getByRole('link', { name: 'Ver catálogo' }).click()
@@ -72,18 +78,42 @@ test('la home arma hero, chips, destacados y cómo pedir desde los datos', async
 test('un chip filtra el catálogo y queda en la URL', async ({ page }) => {
   await page.goto('/')
   await chipsGroup(page).getByRole('button', { name: category.name }).click()
-  await expect(page).toHaveURL(new RegExp(`\\?cat=${category.slug}#catalogo$`))
+  await expect(page).toHaveURL(`/?cat=${category.slug}`)
   await expect(catalogCards(page)).toHaveCount(inCategory.length)
   await expect(
     chipsGroup(page).getByRole('button', { name: category.name }),
   ).toHaveAttribute('aria-pressed', 'true')
-  // Al elegir un chip la página baja al catálogo.
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'Catálogo' }),
-  ).toBeInViewport()
 
   await chipsGroup(page).getByRole('button', { name: 'Todos' }).click()
-  await expect(catalogCards(page)).toHaveCount(visibleProducts.length)
+  await expect(catalogCards(page)).toHaveCount(unfilteredCount)
+})
+
+test('los chips quedan visibles mientras se recorre el catálogo', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page
+    .locator('#catalogo')
+    .getByRole('article')
+    .last()
+    .scrollIntoViewIfNeeded()
+  await expect(chipsGroup(page)).toBeInViewport()
+  await chipsGroup(page).getByRole('button', { name: category.name }).click()
+  await expect(catalogCards(page)).toHaveCount(inCategory.length)
+})
+
+test('el catálogo sin filtro no repite los destacados, con filtro sí', async ({
+  page,
+}) => {
+  const featured = featuredShown[0]
+  await page.goto('/')
+  await expect(
+    catalogCards(page).locator(`a[href="/producto/${featured.slug}"]`),
+  ).toHaveCount(0)
+  await page.goto(`/?q=${encodeURIComponent(featured.name)}`)
+  await expect(
+    catalogCards(page).locator(`a[href="/producto/${featured.slug}"]`),
+  ).toHaveCount(1)
 })
 
 test('el buscador filtra, y ?cat= y ?q= abren la home ya filtrada', async ({
@@ -126,7 +156,7 @@ test('el buscador filtra, y ?cat= y ?q= abren la home ya filtrada', async ({
 
   // Categoría oculta en ?cat=: se ignora y se ve todo.
   await page.goto(`/?cat=${hiddenCategory.slug}`)
-  await expect(catalogCards(page)).toHaveCount(visibleProducts.length)
+  await expect(catalogCards(page)).toHaveCount(unfilteredCount)
 })
 
 test('sin resultados: estado vacío con WhatsApp y salida', async ({ page }) => {
@@ -139,7 +169,7 @@ test('sin resultados: estado vacío con WhatsApp y salida', async ({ page }) => 
     new RegExp(`^https://wa\\.me/${settings.whatsappNumber}\\?text=.*zzzzzz`),
   )
   await page.getByRole('link', { name: 'Ver todos los productos' }).click()
-  await expect(catalogCards(page)).toHaveCount(visibleProducts.length)
+  await expect(catalogCards(page)).toHaveCount(unfilteredCount)
 })
 
 test('tarjeta: precio en sus tres formas, badge y botones', async ({
@@ -147,14 +177,13 @@ test('tarjeta: precio en sus tres formas, badge y botones', async ({
 }) => {
   await page.goto('/')
   const card = (slug: string) =>
-    catalogCards(page).filter({
-      has: page.locator(`a[href="/producto/${slug}"]`),
-    })
+    page
+      .getByRole('article')
+      .filter({ has: page.locator(`a[href="/producto/${slug}"]`) })
+      .first()
   const fixed = visibleProducts.find((p) => p.price !== null && !p.priceFrom)!
   const from = visibleProducts.find((p) => p.priceFrom)!
   const ask = visibleProducts.find((p) => p.price === null)!
-  const featured = visibleProducts.find((p) => p.isFeatured)!
-
   await expect(card(fixed.slug)).toContainText(/\$\s?[\d.]+/)
   await expect(card(fixed.slug)).not.toContainText('Desde')
   await expect(card(from.slug)).toContainText('Desde')
@@ -166,7 +195,7 @@ test('tarjeta: precio en sus tres formas, badge y botones', async ({
   await expect(
     card(ask.slug).getByRole('button', { name: /Consultar por WhatsApp/ }),
   ).toBeVisible()
-  await expect(card(featured.slug)).toContainText('Destacado')
+  await expect(card(featuredShown[0].slug)).toContainText('Destacado')
 })
 
 test('/categoria/:slug muestra su grilla y da 404 si está oculta', async ({

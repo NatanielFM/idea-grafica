@@ -13,13 +13,14 @@ import { getCategories, getProducts, getSettings } from '../lib/catalog'
 import { whatsappUrl } from '../lib/whatsapp'
 
 const container = 'mx-auto max-w-page px-4 md:px-6 lg:px-8'
+const FEATURED_LIMIT = 4
 
 export default function HomePage() {
   const settings = use(cached('settings', getSettings))
   const categories = use(cached('categories', getCategories))
   const featured = use(
     cached('featured', () => getProducts({ featured: true })),
-  )
+  ).slice(0, FEATURED_LIMIT)
 
   // El filtro vive en la URL (?cat=...&q=...): se puede compartir el link. Una categoría desconocida u oculta se ignora.
   const [params] = useSearchParams()
@@ -32,31 +33,29 @@ export default function HomePage() {
     ),
   )
 
-  // Cambiar de chip conserva la búsqueda y baja al catálogo, que es donde se ve el resultado.
+  // Cambiar de chip conserva la búsqueda y no mueve el scroll: los chips ya están dentro del catálogo.
   const selectCategory = (slug: string | undefined) => {
     const next = new URLSearchParams()
     if (slug) next.set('cat', slug)
     if (q) next.set('q', q)
-    navigate({ pathname: '/', search: next.toString(), hash: '#catalogo' })
+    navigate({ search: next.toString() }, { preventScrollReset: true })
   }
+
+  // Sin filtro, el catálogo no repite lo que ya se vio en Destacados.
+  const isFiltered = Boolean(cat || q)
+  const shown = isFiltered
+    ? products
+    : products.filter((p) => !featured.some((f) => f.id === p.id))
 
   return (
     <>
       <PageTitle />
       <Hero settings={settings} />
 
-      <section aria-label="Categorías" className={container}>
-        <CategoryChips
-          categories={categories}
-          active={cat}
-          onSelect={selectCategory}
-        />
-      </section>
-
       {featured.length > 0 && (
         <section
           aria-labelledby="destacados"
-          className={`${container} mt-10 lg:mt-16`}
+          className={`${container} mt-4 lg:mt-8`}
         >
           <SectionTitle id="destacados" note="los más pedidos ♡">
             Destacados
@@ -77,15 +76,23 @@ export default function HomePage() {
         className={`${container} scroll-mt-20 py-10 lg:py-16`}
       >
         <SectionTitle id="titulo-catalogo">Catálogo</SectionTitle>
-        <p role="status" className="mt-3 text-small text-grafito">
+        {/* Pegajosos: quedan bajo el header mientras se recorre la grilla */}
+        <div className="sticky top-16 z-10 mt-4 bg-papel py-3">
+          <CategoryChips
+            categories={categories}
+            active={cat}
+            onSelect={selectCategory}
+          />
+        </div>
+        <p role="status" className="mt-2 text-small text-grafito">
           {q
-            ? `${products.length} resultados para “${q}”`
-            : `${products.length} productos`}
+            ? `${shown.length} resultados para “${q}”`
+            : isFiltered
+              ? `${shown.length} productos`
+              : `${shown.length} productos más, además de los destacados`}
         </p>
-        <div className="mt-6">
-          {products.length > 0 ? (
-            <ProductGrid products={products} />
-          ) : (
+        <div className="mt-4">
+          {products.length === 0 ? (
             <EmptyState message="No encontramos eso, pero seguro lo podemos hacer">
               <ButtonLink
                 variant="whatsapp"
@@ -104,6 +111,8 @@ export default function HomePage() {
                 Ver todos los productos
               </ButtonLink>
             </EmptyState>
+          ) : (
+            <ProductGrid products={shown} />
           )}
         </div>
       </section>
