@@ -7,7 +7,7 @@ Esta guía te explica, paso a paso, cómo manejar tu catálogo: cargar productos
 ## 1. Cómo entrar
 
 1. Abrí el navegador de tu compu o de tu celu y escribí la dirección de la tienda seguida de `/admin`. Por ejemplo: `https://idea-grafica.medinanataniel7.workers.dev/admin`.
-2. Te va a pedir un correo. Escribí **ideagraficaposadas@gmail.com** y tocá el botón para continuar.
+2. Te va a pedir un correo. Escribí **el correo de Idea Gráfica que tiene permiso para entrar** y tocá el botón para continuar.
 3. Te llega un **código de 6 números** a ese correo (mirá también en *Spam* si no aparece). Copialo y pegalo en la pantalla.
 4. Listo, ya estás adentro. Si no te deja entrar, revisá que hayas escrito bien el correo: solo funciona con el que está autorizado.
 
