@@ -93,12 +93,12 @@ function Row<T>({
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
         'border-t border-borde bg-blanco first:border-t-0 md:h-14',
-        'max-md:my-3 max-md:block max-md:rounded-card max-md:border max-md:p-3 max-md:first:border-t',
+        'max-md:relative max-md:my-3 max-md:block max-md:rounded-card max-md:border max-md:p-3 max-md:first:border-t',
         isDragging && 'relative z-10 bg-amarillo-suave',
       )}
     >
       {sortable && (
-        <td className="w-12 px-2 max-md:float-right max-md:w-auto max-md:p-0">
+        <td className="w-12 px-2 max-md:absolute max-md:top-1 max-md:right-1 max-md:w-auto max-md:p-0">
           <button
             type="button"
             ref={setActivatorNodeRef}

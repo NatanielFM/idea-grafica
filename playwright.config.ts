@@ -13,7 +13,19 @@ export default defineConfig({
   use: { baseURL, trace: 'retain-on-failure' },
   projects: [
     {
+      // Los tests que escriben datos desde el panel corren primero y solos, en escritorio: los demás proyectos
+      // leen el mismo catálogo y no deben verlo cambiar a mitad de camino (dependencies los hace esperar).
+      name: 'admin',
+      testMatch: /admin-(categories|products|flow).spec.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 800 },
+      },
+    },
+    {
       name: 'celular',
+      dependencies: ['admin'],
+      testIgnore: /admin-(categories|products|flow).spec.ts/,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 360, height: 780 },
@@ -22,6 +34,8 @@ export default defineConfig({
     },
     {
       name: 'tablet',
+      dependencies: ['admin'],
+      testIgnore: /admin-(categories|products|flow).spec.ts/,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 768, height: 1024 },
@@ -30,6 +44,8 @@ export default defineConfig({
     },
     {
       name: 'escritorio',
+      dependencies: ['admin'],
+      testIgnore: /admin-(categories|products|flow).spec.ts/,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 800 },

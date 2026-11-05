@@ -20,6 +20,7 @@ export default function Toaster() {
   return (
     <div
       role="status"
+      data-testid="admin-notice"
       className="pointer-events-none fixed inset-x-0 bottom-20 z-40 flex justify-center px-4 md:bottom-6 md:justify-end"
     >
       {notice?.kind === 'ok' && (
