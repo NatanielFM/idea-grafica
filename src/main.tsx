@@ -75,6 +75,10 @@ const router = createBrowserRouter([
     : []),
 ])
 
+// El Worker pone una descripción para quien no ejecuta JavaScript (WhatsApp, Facebook); desde acá la maneja
+// PageTitle, que React agrega por su cuenta: sin esto quedarían dos.
+document.head.querySelector('meta[name="description"]')?.remove()
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

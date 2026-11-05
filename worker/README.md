@@ -66,3 +66,12 @@ Además, en todo `/api/admin` (`routes/admin.ts`):
 - `GET /img/<clave>` es público: lee de R2 con `Cache-Control: public, max-age=31536000, immutable` y `ETag` (304 con `If-None-Match`); 404 si no existe. Está en `run_worker_first` para que no lo tome el fallback SPA.
 - Al sacar una foto de un producto (PUT) o borrarlo, sus objetos se borran de R2, salvo que otra fila los use (un duplicado comparte las fotos del original).
 - La tienda recibe `thumbUrl` (las tarjetas la usan) pero nunca `r2Key`.
+
+## Páginas para compartir y buscadores (`routes/seo.ts`)
+
+WhatsApp, Facebook y Google leen el HTML sin ejecutar JavaScript, así que el Worker atiende primero (`run_worker_first`) `/`, `/producto/*` y `/categoria/*`: toma el `index.html` de la SPA y con `HTMLRewriter` le pone el título y agrega descripción, canonical, Open Graph, Twitter y JSON-LD con los datos de D1. Las URLs absolutas salen de `SITE_URL`.
+
+- Inicio: `Organization` con el Instagram en `sameAs`. Producto: `Product`, con `offers` solo si tiene precio (`AggregateOffer` con `lowPrice` si es "Desde").
+- `og:image`: la primera foto del producto que no sea SVG; si no hay, `/og-default.png` (1200 × 630). Esa imagen y los íconos de la bombita (`public/icons/`) los genera `node scripts/brand-assets.ts`.
+- Producto o categoría inexistente u oculta: 404 con `noindex` (la SPA muestra "Página no encontrada").
+- `/sitemap.xml` (inicio, categorías y productos visibles), `/robots.txt` (sin `/admin` ni `/api`) y `/manifest.webmanifest` (nombre de settings).

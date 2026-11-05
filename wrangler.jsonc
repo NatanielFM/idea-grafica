@@ -15,7 +15,17 @@
     "not_found_handling": "single-page-application",
     // La API y las fotos de R2 (/img) siempre las atiende el Worker; el resto lo sirven los archivos
     // estáticos con fallback a index.html.
-    "run_worker_first": ["/api/*", "/img/*"],
+    "run_worker_first": [
+      "/api/*",
+      "/img/*",
+      // Páginas a las que el Worker les agrega título, Open Graph y JSON-LD (worker/routes/seo.ts).
+      "/",
+      "/producto/*",
+      "/categoria/*",
+      "/sitemap.xml",
+      "/robots.txt",
+      "/manifest.webmanifest",
+    ],
   },
   // Fotos de productos. En local (npm run dev y tests) es un R2 simulado; en producción, el bucket real.
   "r2_buckets": [

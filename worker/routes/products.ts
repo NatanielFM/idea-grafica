@@ -134,6 +134,18 @@ const toPublic = ({ images, ...product }: AdminProduct): Product => ({
   })),
 })
 
+// Un producto visible con sus imágenes y categorías visibles, como lo ve la tienda (también para las etiquetas de seo.ts).
+export async function findVisibleProduct(db: Db, slug: string) {
+  const [row] = await db
+    .select(productColumns)
+    .from(products)
+    .where(and(eq(products.slug, slug), eq(products.isVisible, true)))
+    .limit(1)
+  if (!row) return undefined
+  const [product] = await withRelations(db, [row])
+  return toPublic(product)
+}
+
 export const productsRoute = new Hono<{ Bindings: Env }>()
   .use(publicCache)
   .get('/', async (c) => {
@@ -159,18 +171,10 @@ export const productsRoute = new Hono<{ Bindings: Env }>()
     return c.json(body)
   })
   .get('/:slug', async (c) => {
-    const db = drizzle(c.env.DB)
-    const [row] = await db
-      .select(productColumns)
-      .from(products)
-      .where(
-        and(
-          eq(products.slug, c.req.param('slug')),
-          eq(products.isVisible, true),
-        ),
-      )
-      .limit(1)
-    if (!row) throw new ApiError(404, 'not_found', 'No existe ese producto')
-    const [product] = await withRelations(db, [row])
-    return c.json(toPublic(product))
+    const product = await findVisibleProduct(
+      drizzle(c.env.DB),
+      c.req.param('slug'),
+    )
+    if (!product) throw new ApiError(404, 'not_found', 'No existe ese producto')
+    return c.json(product)
   })
