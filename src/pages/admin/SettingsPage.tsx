@@ -10,7 +10,10 @@ import {
   useNotices,
 } from '../../lib/admin-queries'
 import { buildWhatsAppUrl } from '../../lib/whatsapp'
-import type { Settings } from '../../shared/catalog-schema'
+import {
+  MAX_MARQUEE_MESSAGES,
+  type Settings,
+} from '../../shared/catalog-schema'
 import { ArrowDownIcon, ArrowUpIcon } from '../../components/admin/admin-icons'
 import PageHeader from '../../components/admin/PageHeader'
 import QueryState from '../../components/admin/QueryState'
@@ -23,7 +26,11 @@ import { PlusIcon, TrashIcon, WhatsAppIcon } from '../../components/ui/icons'
 
 // Formato de WhatsApp de wa.me para Argentina: 549 + código de área sin 0 + número sin 15 = 13 dígitos en total.
 const FormSchema = z.object({
-  businessName: z.string().trim().min(1, 'Poné el nombre del negocio'),
+  businessName: z
+    .string()
+    .trim()
+    .min(1, 'Poné el nombre del negocio')
+    .max(60, 'Es muy largo: máximo 60 caracteres'),
   tagline: z.string().trim().max(100, 'El lema es muy largo (máximo 100)'),
   whatsappNumber: z
     .string()
@@ -32,12 +39,19 @@ const FormSchema = z.object({
       /^549\d{10}$/,
       'Tiene que empezar con 549 y tener 13 números en total: 549, el código de área sin 0 y el número sin 15',
     ),
-  instagramUrl: z.url('Pegá el link completo, que empiece con https://'),
+  instagramUrl: z.url({
+    protocol: /^https$/,
+    error: 'Pegá el link completo, que empiece con https://',
+  }),
   heroTitle: z
     .string()
     .trim()
-    .min(1, 'Poné un título para la página principal'),
-  heroSubtitle: z.string().trim(),
+    .min(1, 'Poné un título para la página principal')
+    .max(80, 'Es muy largo: máximo 80 caracteres'),
+  heroSubtitle: z
+    .string()
+    .trim()
+    .max(200, 'Es muy largo: máximo 200 caracteres'),
   marquee: z.array(
     z.object({
       text: z
@@ -321,6 +335,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
         <Button
           variant="contorno"
           icon={<PlusIcon />}
+          disabled={messages.fields.length >= MAX_MARQUEE_MESSAGES}
           onClick={() => messages.append({ text: '' })}
         >
           Agregar mensaje

@@ -28,10 +28,11 @@ const send = async (path: string, method: string, body?: unknown) => {
 }
 const parse = (body: unknown) => AdminProductSchema.parse(body)
 
+const r2Key = 'products/00000000-0000-4000-8000-00000000000a.webp'
 const image = {
-  url: '/img/products/a.webp',
-  thumbUrl: '/img/products/a-thumb.webp',
-  r2Key: 'products/a.webp',
+  url: `/img/${r2Key}`,
+  thumbUrl: `/img/${r2Key.replace('.webp', '-thumb.webp')}`,
+  r2Key,
   alt: 'Taza mágica',
   sortOrder: 1,
 }
@@ -153,6 +154,14 @@ describe('POST /api/admin/products', () => {
     ['categoría repetida', { name: 'X', categoryIds: ['bolsas', 'bolsas'] }],
     ['categoría inexistente', { name: 'X', categoryIds: ['no-existe'] }],
     ['imagen sin alt', { name: 'X', images: [{ ...image, alt: '' }] }],
+    [
+      'imagen de otro dominio',
+      { name: 'X', images: [{ ...image, url: 'https://otro.example/a.webp' }] },
+    ],
+    [
+      'clave de R2 que no creó /uploads',
+      { name: 'X', images: [{ ...image, r2Key: 'otra-carpeta/x.webp' }] },
+    ],
     ['JSON roto', '{"name":'],
   ])('%s: 400', async (_, body) => {
     await expectInvalidBody(await asAdmin('/api/admin/products', 'POST', body))

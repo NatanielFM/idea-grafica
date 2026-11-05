@@ -13,17 +13,23 @@ const adminCtx = {
   },
 }
 
-// Pedido como admin. El body puede ser texto crudo (para probar JSON mal formado) o un FormData (multipart).
+// Pedido como admin desde el panel: el navegador manda Sec-Fetch-Site: same-origin (lo mira el csrf de admin.ts).
+// El body puede ser texto crudo (para probar JSON mal formado) o un FormData (multipart).
 export const asAdmin = (path: string, method = 'GET', body?: unknown) =>
   app.request(
     path,
     {
       method,
       ...(body instanceof FormData
-        ? { body }
-        : body !== undefined && {
-            headers: { 'Content-Type': 'application/json' },
-            body: typeof body === 'string' ? body : JSON.stringify(body),
+        ? { body, headers: { 'Sec-Fetch-Site': 'same-origin' } }
+        : {
+            headers: {
+              'Sec-Fetch-Site': 'same-origin',
+              ...(body !== undefined && { 'Content-Type': 'application/json' }),
+            },
+            ...(body !== undefined && {
+              body: typeof body === 'string' ? body : JSON.stringify(body),
+            }),
           }),
     },
     env,

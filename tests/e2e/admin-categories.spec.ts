@@ -4,6 +4,7 @@ import {
   type APIRequestContext,
   type Page,
 } from '@playwright/test'
+import { sameOrigin } from './same-origin.ts'
 
 // Categorías del panel contra `npm run dev` (D1 y Access simulados). Cada test crea lo suyo por la API y lo borra
 // al final, así no toca los datos de catalog.json que usan los demás tests. Corre en el proyecto "admin" (escritorio).
@@ -25,10 +26,11 @@ const makeCategory = async (request: APIRequestContext, name: string) => {
 test.beforeAll(async ({ request }) => {
   for (const c of await listCategories(request))
     if (c.name.startsWith('E2E '))
-      await request.delete(`/api/admin/categories/${c.id}`)
+      await request.delete(`/api/admin/categories/${c.id}`, sameOrigin)
 })
 test.afterAll(async ({ request }) => {
-  for (const id of created) await request.delete(`/api/admin/categories/${id}`)
+  for (const id of created)
+    await request.delete(`/api/admin/categories/${id}`, sameOrigin)
 })
 
 const names = async (page: Page) => {
@@ -209,7 +211,8 @@ test('ocultar una categoría actualiza la tienda sin recargar (consultas públic
   const { items } = (await (
     await request.get('/api/admin/products?q=E2E producto')
   ).json()) as { items: { id: string }[] }
-  for (const p of items) await request.delete(`/api/admin/products/${p.id}`)
+  for (const p of items)
+    await request.delete(`/api/admin/products/${p.id}`, sameOrigin)
 })
 
 test('editar: cambia el nombre y el link no cambia', async ({

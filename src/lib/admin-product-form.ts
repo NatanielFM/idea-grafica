@@ -63,7 +63,8 @@ export const ProductFormSchema = z
             .min(
               1,
               'Describí la foto en pocas palabras (sirve para quien no la ve)',
-            ),
+            )
+            .max(200, 'Es muy largo: máximo 200 caracteres'),
           sortOrder: z.number(),
         }),
       )

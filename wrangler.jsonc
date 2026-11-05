@@ -7,6 +7,9 @@
   "name": "idea-grafica",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-03",
+  // Sin URLs de vista previa por versión (<versión>-idea-grafica...workers.dev): no pasan por Cloudflare Access
+  // y usan la D1 y el R2 de producción, así que una versión vieja con un error quedaría expuesta para siempre.
+  "preview_urls": false,
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",

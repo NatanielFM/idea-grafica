@@ -42,11 +42,25 @@ export const AdminCategorySchema = CategorySchema.extend({
 export const ReorderSchema = z
   .array(z.object({ id, sortOrder: z.number().int() }))
   .min(1)
+  .max(500)
+
+// Una ruta de este sitio (/img/... de R2 o /placeholders/...): no se aceptan fotos de otros dominios.
+const sitePath = z
+  .string()
+  .max(300)
+  .regex(/^\/(?!\/)/, 'Tiene que ser una ruta del sitio')
 
 /** En el panel, cada imagen trae también su miniatura y su clave de R2 (null si no está en R2). */
 export const AdminImageSchema = ProductImageSchema.extend({
-  thumbUrl: z.string().min(1).nullable().default(null),
-  r2Key: z.string().min(1).nullable().default(null),
+  url: sitePath,
+  thumbUrl: sitePath.nullable().default(null),
+  // Con esta clave se borra de R2 al sacar la foto: solo se aceptan las que crea /uploads.
+  r2Key: z
+    .string()
+    .regex(/^products\/[0-9a-f-]{36}\.webp$/)
+    .nullable()
+    .default(null),
+  alt: z.string().min(1).max(200),
 })
 
 export const AdminProductSchema = ProductFieldsSchema.extend({

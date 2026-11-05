@@ -1,0 +1,8 @@
+# Cabeceras de los archivos estáticos (la tienda y el panel). Las respuestas del Worker (/api, /img) no las usan.
+# frame-ancestors / X-Frame-Options: ningún otro sitio puede mostrar estas páginas dentro de un iframe
+# (evita que engañen a la dueña para tocar "Eliminar" en el panel).
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

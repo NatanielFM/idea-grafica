@@ -26,6 +26,15 @@ Protegida dos veces: Cloudflare Access (aplicación self-hosted sobre `/admin` y
 2. Si no, valida con `jose` el JWT del header `Cf-Access-Jwt-Assertion`: firma contra las claves de `TEAM_DOMAIN/cdn-cgi/access/certs`, emisor `TEAM_DOMAIN` y audiencia `ACCESS_AUD`.
 3. Sin identidad válida: 401 `unauthorized`.
 
+Además, en todo `/api/admin` (`routes/admin.ts`):
+
+- `csrf()` de Hono: un formulario de otro sitio (multipart, `text/plain` o sin cuerpo) recibe 403 aunque el navegador mande la cookie de Access. Los cuerpos JSON tienen que llegar con `Content-Type: application/json` (si no, 415), y eso un sitio ajeno no lo puede mandar sin CORS.
+- `bodyLimit`: más de 10 MB y algo (dos fotos de 5 MB) da 413 antes de leer el cuerpo.
+- Todas las respuestas llevan `Cache-Control: no-store`.
+- `preview_urls: false` en `wrangler.jsonc`: las URLs por versión no pasan por Access.
+- `public/_headers` prohíbe mostrar la tienda y el panel dentro de un iframe (clickjacking).
+- `npm run db:backup` exporta la base de producción a `backups/` (fuera de git).
+
 | Ruta                                     | Hace                                                                                         |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `GET /api/admin/me`                      | `{ email }` del autenticado                                                                  |

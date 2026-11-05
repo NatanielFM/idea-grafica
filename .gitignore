@@ -39,3 +39,6 @@ playwright-report
 
 # Seed generado desde src/data/catalog.json (npm run db:seed:local)
 scripts/seed.sql
+
+# Respaldos de la base de producción (npm run db:backup): datos del negocio, nunca a git
+backups

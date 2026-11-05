@@ -8,10 +8,12 @@ import {
   type ProductFormValues,
 } from './admin-product-form'
 
+// La forma de clave que crea POST /api/admin/uploads (el esquema no acepta otra).
+const r2Key = 'products/00000000-0000-4000-8000-00000000000a.webp'
 const photo = {
-  url: '/img/products/a.webp',
-  thumbUrl: '/img/products/a-thumb.webp',
-  r2Key: 'products/a.webp',
+  url: `/img/${r2Key}`,
+  thumbUrl: `/img/${r2Key.replace('.webp', '-thumb.webp')}`,
+  r2Key,
   alt: 'Taza blanca',
   sortOrder: 9,
 }

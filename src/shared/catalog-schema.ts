@@ -56,14 +56,18 @@ export const ProductSchema = ProductFieldsSchema.refine(
   priceFromRule.params,
 )
 
+export const MAX_MARQUEE_MESSAGES = 10
+
+// Los topes son los mismos que muestra el formulario de Configuración (SettingsPage) con sus mensajes.
 export const SettingsSchema = z.object({
-  businessName: z.string().min(1),
-  tagline: z.string(),
-  whatsappNumber: z.string().regex(/^\d+$/, 'Solo dígitos, formato wa.me'),
-  instagramUrl: z.url(),
-  marqueeMessages: z.array(z.string().min(1)),
-  heroTitle: z.string().min(1),
-  heroSubtitle: z.string(),
+  businessName: z.string().min(1).max(60),
+  tagline: z.string().max(100),
+  whatsappNumber: z.string().regex(/^\d{8,15}$/, 'Solo dígitos, formato wa.me'),
+  // Solo https: el link va al footer y al JSON-LD; un javascript: ahí sería un script.
+  instagramUrl: z.url({ protocol: /^https$/ }),
+  marqueeMessages: z.array(z.string().min(1).max(60)).max(MAX_MARQUEE_MESSAGES),
+  heroTitle: z.string().min(1).max(80),
+  heroSubtitle: z.string().max(200),
 })
 
 export const CatalogSchema = z

@@ -4,6 +4,7 @@ import {
   type APIRequestContext,
   type Page,
 } from '@playwright/test'
+import { sameOrigin } from './same-origin.ts'
 
 // Productos del panel contra `npm run dev` (D1, R2 y Access simulados). Todo lo que se crea lleva el prefijo "E2E "
 // y se borra al terminar (también los restos de una corrida cortada). Corre en el proyecto "admin".
@@ -31,10 +32,10 @@ const list = async (
 async function cleanup(request: APIRequestContext) {
   for (const p of await list(request, 'products'))
     if (p.name.startsWith('E2E '))
-      await request.delete(`/api/admin/products/${p.id}`)
+      await request.delete(`/api/admin/products/${p.id}`, sameOrigin)
   for (const c of await list(request, 'categories'))
     if (c.name.startsWith('E2E '))
-      await request.delete(`/api/admin/categories/${c.id}`)
+      await request.delete(`/api/admin/categories/${c.id}`, sameOrigin)
 }
 test.beforeAll(({ request }) => cleanup(request))
 test.afterAll(({ request }) => cleanup(request))
@@ -240,6 +241,8 @@ test('editar, avisar al salir con cambios sin guardar, duplicar y eliminar', asy
 }) => {
   await page.goto('/admin/productos')
   await page.getByLabel('Buscar productos').fill('E2E Taza')
+  // Que la búsqueda (300 ms de espera) llegue a la URL antes de tocar nada: si no, su pedido compite con la acción.
+  await expect(page).toHaveURL(/q=E2E\+Taza/)
   await page
     .getByRole('link', { name: 'E2E Taza de prueba', exact: true })
     .click()
@@ -268,6 +271,7 @@ test('editar, avisar al salir con cambios sin guardar, duplicar y eliminar', asy
 
   // Duplicar: abre la copia, oculta y con "(copia)".
   await page.getByLabel('Buscar productos').fill('E2E Taza')
+  await expect(page).toHaveURL(/q=E2E\+Taza/)
   await page
     .getByRole('button', { name: 'Duplicar E2E Taza renombrada' })
     .click()
@@ -282,6 +286,7 @@ test('editar, avisar al salir con cambios sin guardar, duplicar y eliminar', asy
 
   // Eliminar pide confirmación.
   await page.getByLabel('Buscar productos').fill('E2E Taza')
+  await expect(page).toHaveURL(/q=E2E\+Taza/)
   await page
     .getByRole('button', { name: 'Eliminar E2E Taza renombrada (copia)' })
     .click()

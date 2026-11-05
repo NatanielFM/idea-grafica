@@ -44,11 +44,13 @@ type Options = {
   token?: string
   // Simula ctx.access: lo que pone el runtime de Cloudflare (o access.dev en local).
   ctxAccess?: { aud: string; email?: string }
+  headers?: Record<string, string>
+  body?: BodyInit
 }
 
 const call = (
   path: string,
-  { method = 'GET', token, ctxAccess }: Options = {},
+  { method = 'GET', token, ctxAccess, headers, body }: Options = {},
 ) => {
   const ctx = {
     waitUntil: () => {},
@@ -63,7 +65,11 @@ const call = (
     path,
     {
       method,
-      headers: token ? { 'Cf-Access-Jwt-Assertion': token } : {},
+      headers: {
+        ...(token && { 'Cf-Access-Jwt-Assertion': token }),
+        ...headers,
+      },
+      body,
     },
     env,
     ctx,
@@ -133,5 +139,79 @@ describe('protección de /api/admin', () => {
 
   it('una ruta inexistente de /api/admin también da 401 sin identidad (no revela qué existe)', async () => {
     await expect401(await call('/api/admin/no-existe'))
+  })
+})
+
+describe('defensas del panel (con sesión)', () => {
+  const owner = { aud: env.ACCESS_AUD as string, email: 'duena@example.com' }
+  const fromOtherSite = {
+    Origin: 'https://otro-sitio.example',
+    'Sec-Fetch-Site': 'cross-site',
+  }
+
+  it.each([
+    [
+      'JSON como text/plain',
+      '/api/admin/categories',
+      'text/plain',
+      '{"name":"Falsa"}',
+    ],
+    [
+      'una subida multipart',
+      '/api/admin/uploads',
+      'multipart/form-data; boundary=x',
+      '--x--',
+    ],
+    [
+      'duplicar sin cuerpo',
+      '/api/admin/products/x/duplicate',
+      undefined,
+      undefined,
+    ],
+  ])(
+    'un formulario de otro sitio no puede escribir (CSRF, %s): 403',
+    async (_, path, type, body) => {
+      const res = await call(path, {
+        method: 'POST',
+        ctxAccess: owner,
+        headers: { ...fromOtherSite, ...(type && { 'Content-Type': type }) },
+        body,
+      })
+      expect(res.status).toBe(403)
+    },
+  )
+
+  it('JSON sin Content-Type application/json: 415', async () => {
+    const res = await call('/api/admin/categories', {
+      method: 'POST',
+      ctxAccess: owner,
+      headers: {
+        'Sec-Fetch-Site': 'same-origin',
+        'Content-Type': 'text/plain',
+      },
+      body: '{"name":"Sin tipo"}',
+    })
+    expect(res.status).toBe(415)
+  })
+
+  it('un envío de más de 10 MB: 413 antes de leerlo', async () => {
+    const res = await call('/api/admin/uploads', {
+      method: 'POST',
+      ctxAccess: owner,
+      headers: { 'Sec-Fetch-Site': 'same-origin' },
+      body: new Uint8Array(11 * 1024 * 1024),
+    })
+    expect(res.status).toBe(413)
+    expect(await res.json()).toMatchObject({
+      error: { code: 'payload_too_large' },
+    })
+  })
+
+  it('las respuestas del panel no se guardan en caché (tampoco el 401)', async () => {
+    const ok = await call('/api/admin/me', { ctxAccess: owner })
+    expect(ok.status).toBe(200)
+    expect(ok.headers.get('Cache-Control')).toBe('no-store')
+    const denied = await call('/api/admin/me')
+    expect(denied.headers.get('Cache-Control')).toBe('no-store')
   })
 })

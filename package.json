@@ -18,7 +18,8 @@
     "db:migrate:local": "wrangler d1 migrations apply idea-grafica-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply idea-grafica-db --remote",
     "db:seed:local": "node scripts/seed.ts && wrangler d1 execute idea-grafica-db --local --file scripts/seed.sql",
-    "db:seed:remote": "node scripts/seed.ts && wrangler d1 execute idea-grafica-db --remote --file scripts/seed.sql"
+    "db:seed:remote": "node scripts/seed.ts && wrangler d1 execute idea-grafica-db --remote --file scripts/seed.sql",
+    "db:backup": "node scripts/backup.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

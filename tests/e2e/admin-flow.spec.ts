@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
+import { sameOrigin } from './same-origin.ts'
 
 // Recorrido completo de la dueña: crea la categoría "Día de la Madre", un producto con 2 fotos en ella, lo edita,
 // lo duplica, oculta la categoría y borra todo; en cada paso mira la tienda pública. Corre en el proyecto "admin".
@@ -19,7 +20,8 @@ test.beforeAll(async ({ request }) => {
       await request.get('/api/admin/products?q=Mam%C3%A1%20Genial&limit=100')
     ).json()
   ).items as { id: string }[]
-  for (const p of products) await request.delete(`/api/admin/products/${p.id}`)
+  for (const p of products)
+    await request.delete(`/api/admin/products/${p.id}`, sameOrigin)
   for (const c of (await (
     await request.get('/api/admin/categories')
   ).json()) as {
@@ -27,7 +29,7 @@ test.beforeAll(async ({ request }) => {
     name: string
   }[])
     if (c.name === CATEGORY)
-      await request.delete(`/api/admin/categories/${c.id}`)
+      await request.delete(`/api/admin/categories/${c.id}`, sameOrigin)
 })
 
 async function shop<T>(browser: Browser, check: (page: Page) => Promise<T>) {

@@ -33,7 +33,9 @@ describe('/api/admin/settings', () => {
   it.each([
     ['WhatsApp con letras', { whatsappNumber: '+54 376' }],
     ['Instagram que no es URL', { instagramUrl: 'ideagrafica' }],
+    ['Instagram con javascript:', { instagramUrl: 'javascript:alert(1)' }],
     ['sin título', { heroTitle: '' }],
+    ['más de 10 mensajes', { marqueeMessages: Array(11).fill('Hola') }],
   ])('%s: 400', async (_, change) => {
     const res = await asAdmin('/api/admin/settings', 'PUT', {
       ...(await current()),
