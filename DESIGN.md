@@ -399,6 +399,12 @@ Movimiento mínimo y con propósito:
 - Contador del carrito: rebote de 250ms al agregar.
 - Panel del carrito: deslizamiento de 250ms.
 - Esqueletos: pulso suave de opacidad.
+- Entrada del hero (el momento propio de la marca): el **Resaltador** se pasa de izquierda a derecha sobre la palabra (600ms), el subrayado ondulado se dibuja como un trazo de fibra (700ms), el **PostIt** cae girado y se pega (500ms), y subtítulo y botones aparecen con fade y 12px de subida, escalonados. El título no se anima: es lo primero que se lee.
+- Al hacer scroll: títulos de sección, tarjetas de producto y pasos de "Cómo pedir" aparecen con fade y 12px de subida, atados al scroll (`animation-timeline: view()`). Sin soporte del navegador, se ven quietos.
+- Hover de tarjeta: la foto hace zoom a 1.05 en 300ms, dentro de su marco.
+- Chips: cambio de color en 150ms.
+- Curva de las entradas: `cubic-bezier(0.16, 1, 0.3, 1)` (desacelera al llegar). Sin rebotes ni efectos elásticos.
+- Toda animación arranca desde un estado inicial y termina en el estado normal: sin animación, la página se ve igual.
 - Con `prefers-reduced-motion: reduce`, todo lo anterior se desactiva salvo cambios de opacidad instantáneos.
 
 ---

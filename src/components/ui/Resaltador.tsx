@@ -18,7 +18,7 @@ export default function Resaltador({
         aria-hidden="true"
         viewBox="0 0 100 20"
         preserveAspectRatio="none"
-        className="absolute -z-10 fill-amarillo"
+        className="absolute -z-10 fill-amarillo motion-safe:animate-resaltar"
         style={{
           left: '-8%',
           width: '116%',

@@ -37,6 +37,8 @@ export const test = base.extend({
 })
 
 export async function expectAccessible(page: Page) {
+  // Sin animaciones de entrada: axe mide el contraste del estado final, no de un fade a medias
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze()

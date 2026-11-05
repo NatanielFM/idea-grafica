@@ -7,7 +7,7 @@ type ChipProps = ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean }
 // Visualmente 40px (DESIGN.md); el ::after amplía el área táctil a 44px (CLAUDE.md).
 const chipClass = (active: boolean) =>
   cn(
-    'relative inline-flex h-10 cursor-pointer items-center rounded-pill border-[1.5px] border-tinta px-4 py-2 text-small leading-none font-bold whitespace-nowrap',
+    'relative inline-flex h-10 cursor-pointer items-center rounded-pill border-[1.5px] border-tinta px-4 py-2 text-small leading-none font-bold whitespace-nowrap transition-colors duration-150',
     'after:absolute after:inset-x-0 after:-inset-y-0.5 after:content-[""]',
     active
       ? 'bg-tinta text-amarillo'

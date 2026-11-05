@@ -39,7 +39,7 @@ export default function HomePage() {
 function HomeSkeleton() {
   return (
     <>
-      <section className={`${container} mt-4 lg:mt-8`}>
+      <section className={`${container} mt-10 lg:mt-16`}>
         <Skeleton className="h-10 w-48" />
         <div className="mt-6">
           <ProductGridSkeleton count={FEATURED_LIMIT} />
@@ -105,7 +105,7 @@ function HomeContent() {
       {featured.length > 0 && (
         <section
           aria-labelledby="destacados"
-          className={`${container} mt-4 lg:mt-8`}
+          className={`${container} mt-10 lg:mt-16`}
         >
           <SectionTitle id="destacados" note="los más pedidos ♡">
             Destacados

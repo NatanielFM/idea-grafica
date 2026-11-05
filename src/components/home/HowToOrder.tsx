@@ -21,7 +21,7 @@ export default function HowToOrder() {
         </SectionTitle>
         <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-12">
           {steps.map((step, index) => (
-            <li key={step.title} className="relative">
+            <li key={step.title} className="reveal relative">
               <PostIt rotate={step.rotate} className="min-h-32">
                 <span className="block text-[40px] leading-none">
                   {index + 1}

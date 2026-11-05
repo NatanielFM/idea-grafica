@@ -25,7 +25,8 @@ export default function ProductImage({
           height={600}
           loading={eager ? 'eager' : 'lazy'}
           fetchPriority={eager ? 'high' : undefined}
-          className="size-full object-cover"
+          // Zoom suave al pasar el mouse por la tarjeta (group está en ProductCard)
+          className="size-full object-cover transition-[scale] duration-300 ease-out group-hover:scale-105"
         />
       ) : (
         <BombitaIcon className="size-1/3 text-tinta" />

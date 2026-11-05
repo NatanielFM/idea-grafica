@@ -15,7 +15,7 @@ export default function ProductGrid({ products, priority }: ProductGridProps) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5">
       {products.map((product, i) => (
-        <li key={product.id}>
+        <li key={product.id} className="reveal">
           <ProductCard
             product={product}
             eager={priority && i < ABOVE_THE_FOLD}

@@ -59,6 +59,21 @@ a[data-card-link]:focus-visible {
   box-shadow: none;
 }
 
+/*
+ * Aparición al entrar en pantalla, atada al scroll (sin JS). Sin soporte de animation-timeline
+ * o con movimiento reducido no corre: el elemento se ve directamente quieto.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: var(--animate-aparecer);
+      animation-timing-function: linear;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

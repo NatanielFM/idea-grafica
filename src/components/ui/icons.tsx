@@ -134,7 +134,10 @@ export function SquiggleDoodle(props: IconProps) {
       aria-hidden="true"
       {...props}
     >
-      <path d="M3 7c8-8 14 6 22-1s14 6 22-1 14 6 22-1 14 6 22-1 14 4 24-1" />
+      <path
+        pathLength={1}
+        d="M3 7c8-8 14 6 22-1s14 6 22-1 14 6 22-1 14 6 22-1 14 4 24-1"
+      />
     </svg>
   )
 }
