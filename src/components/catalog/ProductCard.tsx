@@ -19,7 +19,7 @@ export default function ProductCard({
   return (
     <article className="relative flex h-full flex-col rounded-card border-[1.5px] border-tinta bg-blanco p-3 transition-[box-shadow,translate] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-sello has-[a[data-card-link]:focus-visible]:outline-3 has-[a[data-card-link]:focus-visible]:outline-offset-2 has-[a[data-card-link]:focus-visible]:outline-amarillo has-[a[data-card-link]:focus-visible]:shadow-[var(--focus-ring)] lg:p-4">
       <div className="relative">
-        <ProductImage image={product.images[0]} eager={eager} />
+        <ProductImage image={product.images[0]} eager={eager} thumb />
         {product.isFeatured && (
           <Badge className="absolute top-2 left-2">Destacado</Badge>
         )}

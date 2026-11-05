@@ -126,7 +126,12 @@ export async function withRelations(
 // La tienda no ve los datos de R2 de las imágenes.
 const toPublic = ({ images, ...product }: AdminProduct): Product => ({
   ...product,
-  images: images.map(({ url, alt, sortOrder }) => ({ url, alt, sortOrder })),
+  images: images.map(({ url, thumbUrl, alt, sortOrder }) => ({
+    url,
+    ...(thumbUrl ? { thumbUrl } : {}),
+    alt,
+    sortOrder,
+  })),
 })
 
 export const productsRoute = new Hono<{ Bindings: Env }>()

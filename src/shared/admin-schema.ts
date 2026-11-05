@@ -15,6 +15,16 @@ import {
 export const MAX_PRODUCT_IMAGES = 12
 export const MAX_PRODUCT_CATEGORIES = 40
 
+/** Tope por archivo de POST /api/admin/uploads (la foto ya achicada en el navegador pesa mucho menos). */
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+
+/** Respuesta de POST /api/admin/uploads: se guarda tal cual como imagen del producto. */
+export const UploadResultSchema = z.object({
+  url: z.string().min(1),
+  thumbUrl: z.string().min(1),
+  r2Key: z.string().min(1),
+})
+
 const id = z.string().min(1)
 
 export const CategoryInputSchema = z.object({
@@ -94,3 +104,4 @@ export type AdminProduct = z.infer<typeof AdminProductSchema>
 export type ProductInput = z.infer<typeof ProductInputSchema>
 export type AdminProductsQuery = z.infer<typeof AdminProductsQuerySchema>
 export type AdminProductList = z.infer<typeof AdminProductListSchema>
+export type UploadResult = z.infer<typeof UploadResultSchema>

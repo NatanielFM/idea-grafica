@@ -27,6 +27,7 @@ import {
   withRelations,
   type Db,
 } from './products'
+import { deleteUnusedImages } from './images'
 
 const notFound = () => new ApiError(404, 'not_found', 'No existe ese producto')
 
@@ -164,23 +165,32 @@ export const adminProductsRoute = new Hono<AdminEnv>()
     const input = await parseBody(ProductInputSchema, c.req)
     const db = drizzle(c.env.DB)
     const id = c.req.param('id')
-    await getProduct(db, id)
+    const before = await getProduct(db, id)
     await assertCategoriesExist(db, input.categoryIds)
     await db.batch([
       db.update(products).set(productValues(input)).where(eq(products.id, id)),
       ...relationWrites(db, id, input),
     ])
+    // Las fotos que se sacaron del producto se borran de R2.
+    await deleteUnusedImages(
+      c.env,
+      before.images.map((i) => i.r2Key),
+    )
     return c.json(await getProduct(db, id))
   })
   .delete('/:id', async (c) => {
     const db = drizzle(c.env.DB)
     const id = c.req.param('id')
-    await getProduct(db, id)
+    const { images } = await getProduct(db, id)
     await db.batch([
       db.delete(productCategories).where(eq(productCategories.productId, id)),
       db.delete(productImages).where(eq(productImages.productId, id)),
       db.delete(products).where(eq(products.id, id)),
     ])
+    await deleteUnusedImages(
+      c.env,
+      images.map((i) => i.r2Key),
+    )
     return c.body(null, 204)
   })
   // Copia oculta, con las mismas categorías e imágenes.

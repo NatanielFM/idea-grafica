@@ -10,9 +10,17 @@
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    // La API siempre la atiende el Worker; el resto lo sirven los archivos estáticos con fallback a index.html.
-    "run_worker_first": ["/api/*"],
+    // La API y las fotos de R2 (/img) siempre las atiende el Worker; el resto lo sirven los archivos
+    // estáticos con fallback a index.html.
+    "run_worker_first": ["/api/*", "/img/*"],
   },
+  // Fotos de productos. En local (npm run dev y tests) es un R2 simulado; en producción, el bucket real.
+  "r2_buckets": [
+    {
+      "binding": "IMAGES",
+      "bucket_name": "idea-grafica-images",
+    },
+  ],
   "observability": {
     "enabled": true,
   },

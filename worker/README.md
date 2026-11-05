@@ -42,8 +42,18 @@ Protegida dos veces: Cloudflare Access (aplicación self-hosted sobre `/admin` y
 | `POST /api/admin/products/:id/duplicate` | Copia oculta llamada "… (copia)". 201                                                        |
 | `PATCH /api/admin/products/:id`          | Solo `isVisible` y/o `isFeatured`                                                            |
 | `GET` / `PUT /api/admin/settings`        | Lee y guarda todos los settings juntos                                                       |
+| `POST /api/admin/uploads`                | Multipart `image` + `thumb` (JPEG, PNG o WebP, 5 MB c/u) → `{ url, thumbUrl, r2Key }`. 201   |
 
 - Los cuerpos se validan con los esquemas de `src/shared/admin-schema.ts` (los mismos que usan los formularios). Si no cumplen, o el JSON está roto: 400 `invalid_body`.
 - Slug: `slugify` de `src/shared/slug.ts` (sin tildes, minúsculas, guiones); si ya existe, `-2`, `-3`… Se genera al crear y no cambia al renombrar, para no romper links compartidos.
 - Cada escritura actualiza `updated_at` (y `search_text` en productos). Las que tocan varias tablas van en un `db.batch()` (una transacción de D1).
 - `routes/admin.test.ts` recorre todas las rutas registradas bajo `/api/admin` y falla si alguna responde sin identidad. Los tests de cada endpoint usan `test/admin.ts`, que simula `ctx.access`.
+
+## Fotos (R2)
+
+- Bucket `idea-grafica-images`, binding `IMAGES`. En local (`npm run dev` y tests) es un R2 simulado.
+- El navegador achica antes de subir (`src/lib/upload-image.ts`): lado mayor de 1600 px y una miniatura de 600 px para las tarjetas, en WebP con calidad 0,82 (JPEG si el navegador no sabe codificar WebP).
+- `POST /api/admin/uploads` reconoce el tipo por los primeros bytes (no por lo que dice el navegador) y guarda `products/<uuid>.webp` y `products/<uuid>-thumb.webp`.
+- `GET /img/<clave>` es público: lee de R2 con `Cache-Control: public, max-age=31536000, immutable` y `ETag` (304 con `If-None-Match`); 404 si no existe. Está en `run_worker_first` para que no lo tome el fallback SPA.
+- Al sacar una foto de un producto (PUT) o borrarlo, sus objetos se borran de R2, salvo que otra fila los use (un duplicado comparte las fotos del original).
+- La tienda recibe `thumbUrl` (las tarjetas la usan) pero nunca `r2Key`.

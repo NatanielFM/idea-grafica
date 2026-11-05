@@ -21,6 +21,8 @@ export const CategorySchema = z.object({
 
 export const ProductImageSchema = z.object({
   url: z.string().min(1),
+  /** Versión de 600 px para las tarjetas; las fotos viejas pueden no tenerla. */
+  thumbUrl: z.string().min(1).optional(),
   alt: z.string().min(1), // obligatorio: accesibilidad
   sortOrder,
 })

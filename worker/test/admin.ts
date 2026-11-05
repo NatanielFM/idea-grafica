@@ -13,16 +13,18 @@ const adminCtx = {
   },
 }
 
-// Pedido como admin. El body puede ser texto crudo para probar JSON mal formado.
+// Pedido como admin. El body puede ser texto crudo (para probar JSON mal formado) o un FormData (multipart).
 export const asAdmin = (path: string, method = 'GET', body?: unknown) =>
   app.request(
     path,
     {
       method,
-      ...(body !== undefined && {
-        headers: { 'Content-Type': 'application/json' },
-        body: typeof body === 'string' ? body : JSON.stringify(body),
-      }),
+      ...(body instanceof FormData
+        ? { body }
+        : body !== undefined && {
+            headers: { 'Content-Type': 'application/json' },
+            body: typeof body === 'string' ? body : JSON.stringify(body),
+          }),
     },
     env,
     adminCtx,
