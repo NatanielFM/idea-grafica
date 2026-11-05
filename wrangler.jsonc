@@ -69,8 +69,9 @@
     // Cloudflare Access (panel /admin y /api/admin). No son secretos: el AUD viaja en cada token
     // y el team domain es la URL del login. Los emails autorizados viven solo en la política de Access.
     "TEAM_DOMAIN": "https://ancient-brook-5252.cloudflareaccess.com",
-    // Cloudflare Web Analytics (sin cookies). No es secreto: viaja en el HTML. Vacío = sin medición (local y tests).
-    "CF_ANALYTICS_TOKEN": "",
+    // Cloudflare Web Analytics (sin cookies). No es secreto: viaja en el HTML. Vacío = sin medición.
+    // El script solo se agrega en SITE_URL (worker/routes/seo.ts): localhost no suma visitas.
+    "CF_ANALYTICS_TOKEN": "1c9c9ea58d86411da789dde0ce14bc31",
     "ACCESS_AUD": "b3de9b83a2ef7f6ba715e3fa6266dd23ed613dd0504c4348656778cea93ceb99",
   },
   // Solo para desarrollo local (wrangler dev y el plugin de Vite): simula a alguien que ya pasó por Access.

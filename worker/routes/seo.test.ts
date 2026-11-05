@@ -165,19 +165,21 @@ describe('sitemap, robots y manifest', () => {
 })
 
 describe('Cloudflare Web Analytics', () => {
-  it('sin token no hay script; con token va el beacon con spa', async () => {
-    expect((await html('/')).body).not.toContain('cloudflareinsights')
-    const res = await app.request(
-      '/',
-      {},
-      {
-        ...testEnv,
-        CF_ANALYTICS_TOKEN: 'abc123',
-      },
-    )
-    const body = await res.text()
-    expect(body).toContain(
+  const body = async (url: string, token: string) =>
+    (
+      await app.request(url, {}, { ...testEnv, CF_ANALYTICS_TOKEN: token })
+    ).text()
+
+  it('en la URL pública va el beacon con el token y spa', async () => {
+    expect(await body(`${site}/producto/tarjetas`, 'abc123')).toContain(
       '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&#34;token&#34;:&#34;abc123&#34;,&#34;spa&#34;:true}"></script>',
     )
+  })
+
+  it.each([
+    ['desde localhost (desarrollo, tests)', 'http://localhost/', 'abc123'],
+    ['sin token', `${site}/`, ''],
+  ])('%s: no hay script', async (_, url, token) => {
+    expect(await body(url, token)).not.toContain('cloudflareinsights')
   })
 })

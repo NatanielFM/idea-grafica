@@ -128,11 +128,13 @@ async function render<T>(
   const site = siteUrl(c.env)
   const page = toPage(value, settings, site)
   // Cloudflare Web Analytics: sin cookies y sin datos personales; "spa" cuenta también los cambios de página
-  // que hace React Router sin recargar. El panel (/admin) no lo lleva: no pasa por acá.
+  // que hace React Router sin recargar. El panel (/admin) no lo lleva: no pasa por acá. Solo en la URL pública:
+  // las visitas desde localhost (desarrollo, tests) no suman en las estadísticas.
   const token = c.env.CF_ANALYTICS_TOKEN
-  const beacon = token
-    ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="${esc(JSON.stringify({ token, spa: true }))}"></script>`
-    : ''
+  const beacon =
+    token && new URL(c.req.url).origin === new URL(site).origin
+      ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="${esc(JSON.stringify({ token, spa: true }))}"></script>`
+      : ''
   const res = new HTMLRewriter()
     .on('title', {
       element: (el) => {
