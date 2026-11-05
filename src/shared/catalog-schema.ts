@@ -91,6 +91,8 @@ export const CatalogSchema = z
     }
   })
 
+export { slug as SlugSchema }
+
 export type Category = z.infer<typeof CategorySchema>
 export type ProductImage = z.infer<typeof ProductImageSchema>
 export type Product = z.infer<typeof ProductSchema>

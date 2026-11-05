@@ -37,7 +37,9 @@ export default defineConfig({
   webServer: process.env.BASE_URL
     ? undefined
     : {
-        command: 'npm run dev -- --port 5173 --strictPort',
+        // La tienda lee de la API, que lee de la D1 local: se migra y se siembra desde catalog.json antes de levantar.
+        command:
+          'npm run db:migrate:local && npm run db:seed:local && npm run dev -- --port 5173 --strictPort',
         url: 'http://localhost:5173',
         reuseExistingServer: !process.env.CI,
       },

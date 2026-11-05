@@ -14,3 +14,12 @@ export const toSearchText = (product: {
   normalize(
     `${product.name} ${product.shortDescription} ${product.description}`,
   ).replace(/\s+/g, ' ')
+
+// shortcut: "stemming" casero (saca la s del plural y la vocal final) para que "tarjeta" encuentre "tarjetón";
+// si trae falsos positivos, pasar a búsqueda full-text (FTS5) en D1.
+export const stem = (word: string) =>
+  word.length > 3 ? word.replace(/s$/, '').replace(/[aeo]$/, '') : word
+
+/** Palabras de una búsqueda, ya normalizadas y con stem: cada una tiene que estar en search_text. */
+export const searchWords = (query: string) =>
+  normalize(query).split(/\s+/).filter(Boolean).map(stem)
