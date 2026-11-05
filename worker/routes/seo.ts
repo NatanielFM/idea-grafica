@@ -111,12 +111,22 @@ export function productJsonLd(site: string, settings: Settings, p: Product) {
   }
 }
 
-// El index.html de la SPA con las etiquetas agregadas. Se pide "/" a los archivos estáticos (sin los headers del
-// navegador): así llega siempre el index.html entero y no un 304 de otra página.
-async function render(c: Context<{ Bindings: Env }>, page?: Page) {
-  const settings = await readSettings(c.env.DB)
+// El index.html de la SPA con las etiquetas agregadas. Los datos de la página, los settings y el index.html se piden
+// a la vez: cada viaje a D1 suma latencia (Lighthouse marcaba 630 ms en el producto con las consultas en fila).
+// El index.html se pide como "/" sin los headers del navegador: llega entero y no un 304 de otra página.
+// Si toPage no arma una página (no existe o está oculta), 404 con noindex.
+async function render<T>(
+  c: Context<{ Bindings: Env }>,
+  data: Promise<T>,
+  toPage: (data: T, settings: Settings, site: string) => Page | undefined,
+) {
+  const [value, settings, shell] = await Promise.all([
+    data,
+    readSettings(c.env.DB),
+    c.env.ASSETS.fetch(new URL('/', c.req.url)),
+  ])
   const site = siteUrl(c.env)
-  const shell = await c.env.ASSETS.fetch(new URL('/', c.req.url))
+  const page = toPage(value, settings, site)
   const res = new HTMLRewriter()
     .on('title', {
       element: (el) => {
@@ -143,11 +153,22 @@ async function render(c: Context<{ Bindings: Env }>, page?: Page) {
   return out
 }
 
+const visibleCategory = async (d1: D1Database, slug: string) => {
+  const [category] = await drizzle(d1)
+    .select({
+      name: categories.name,
+      slug: categories.slug,
+      description: categories.description,
+    })
+    .from(categories)
+    .where(and(eq(categories.slug, slug), eq(categories.isVisible, true)))
+    .limit(1)
+  return category
+}
+
 export const seoRoute = new Hono<{ Bindings: Env }>()
-  .get('/', async (c) => {
-    const settings = await readSettings(c.env.DB)
-    const site = siteUrl(c.env)
-    return render(c, {
+  .get('/', (c) =>
+    render(c, Promise.resolve(), (_, settings, site) => ({
       title: `${settings.businessName} · ${settings.tagline}`,
       shareTitle: settings.businessName,
       description: summary(settings.heroSubtitle || settings.tagline),
@@ -161,55 +182,45 @@ export const seoRoute = new Hono<{ Bindings: Env }>()
         logo: `${site}/icons/icon-512.png`,
         sameAs: [settings.instagramUrl],
       },
-    })
-  })
-  .get('/producto/:slug', async (c) => {
-    const product = await findVisibleProduct(
-      drizzle(c.env.DB),
-      c.req.param('slug'),
-    )
-    if (!product) return render(c)
-    const settings = await readSettings(c.env.DB)
-    const [photo] = shareableImages(product)
-    return render(c, {
-      title: `${product.name} · ${settings.businessName}`,
-      shareTitle: product.name,
-      description: summary(
-        product.shortDescription ||
-          product.description ||
-          settings.heroSubtitle,
-      ),
-      path: `/producto/${product.slug}`,
-      type: 'product',
-      image: photo && { url: photo.url, alt: photo.alt },
-      jsonLd: productJsonLd(siteUrl(c.env), settings, product),
-    })
-  })
-  .get('/categoria/:slug', async (c) => {
-    const [category] = await drizzle(c.env.DB)
-      .select({
-        name: categories.name,
-        slug: categories.slug,
-        description: categories.description,
-      })
-      .from(categories)
-      .where(
-        and(
-          eq(categories.slug, c.req.param('slug')),
-          eq(categories.isVisible, true),
-        ),
-      )
-      .limit(1)
-    if (!category) return render(c)
-    const settings = await readSettings(c.env.DB)
-    return render(c, {
-      title: `${category.name} · ${settings.businessName}`,
-      shareTitle: category.name,
-      description: summary(category.description || settings.heroSubtitle),
-      path: `/categoria/${category.slug}`,
-      type: 'website',
-    })
-  })
+    })),
+  )
+  .get('/producto/:slug', (c) =>
+    render(
+      c,
+      findVisibleProduct(drizzle(c.env.DB), c.req.param('slug')),
+      (product, settings, site) => {
+        if (!product) return undefined
+        const [photo] = shareableImages(product)
+        return {
+          title: `${product.name} · ${settings.businessName}`,
+          shareTitle: product.name,
+          description: summary(
+            product.shortDescription ||
+              product.description ||
+              settings.heroSubtitle,
+          ),
+          path: `/producto/${product.slug}`,
+          type: 'product',
+          image: photo && { url: photo.url, alt: photo.alt },
+          jsonLd: productJsonLd(site, settings, product),
+        }
+      },
+    ),
+  )
+  .get('/categoria/:slug', (c) =>
+    render(
+      c,
+      visibleCategory(c.env.DB, c.req.param('slug')),
+      (category, settings) =>
+        category && {
+          title: `${category.name} · ${settings.businessName}`,
+          shareTitle: category.name,
+          description: summary(category.description || settings.heroSubtitle),
+          path: `/categoria/${category.slug}`,
+          type: 'website',
+        },
+    ),
+  )
   .use('/sitemap.xml', publicCache)
   .get('/sitemap.xml', async (c) => {
     const site = siteUrl(c.env)
