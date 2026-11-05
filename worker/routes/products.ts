@@ -6,6 +6,7 @@ import {
   type ProductList,
   type ProductsQuery,
 } from '../../src/shared/api-schema'
+import type { AdminProduct } from '../../src/shared/admin-schema'
 import type { Product } from '../../src/shared/catalog-schema'
 import { searchWords } from '../../src/shared/search-text'
 import {
@@ -18,9 +19,9 @@ import { publicCache } from '../middleware/cache'
 import { ApiError } from '../middleware/errors'
 import { parseQuery } from '../middleware/validate'
 
-type Db = DrizzleD1Database
+export type Db = DrizzleD1Database
 
-const productColumns = {
+export const productColumns = {
   id: products.id,
   name: products.name,
   slug: products.slug,
@@ -35,10 +36,10 @@ const productColumns = {
 }
 
 // Con la misma sortOrder (hay una numeración por categoría) desempata el orden de carga.
-const productOrder = [asc(products.sortOrder), sql`${products}.rowid`]
+export const productOrder = [asc(products.sortOrder), sql`${products}.rowid`]
 
 // % y _ son comodines de LIKE: se escapan para que "100%" busque ese texto y no "todo".
-const likeWord = (word: string) =>
+export const likeWord = (word: string) =>
   sql`${products.searchText} LIKE ${`%${word.replace(/[!%_]/g, '!$&')}%`} ESCAPE '!'`
 
 function listFilter({ category, q, featured }: ProductsQuery) {
@@ -60,10 +61,12 @@ function listFilter({ category, q, featured }: ProductsQuery) {
 
 // Sin N+1: para toda la página se traen imágenes y categorías en UNA consulta cada una (las dos en un batch).
 // Máximo 100 ids por consulta = el tope de parámetros de D1; por eso no llevan más filtros con parámetros.
-async function withRelations(
+// El panel pide también las categorías ocultas; la tienda no.
+export async function withRelations(
   db: Db,
   rows: Omit<Product, 'categoryIds' | 'images'>[],
-): Promise<Product[]> {
+  { includeHiddenCategories = false } = {},
+): Promise<AdminProduct[]> {
   if (rows.length === 0) return []
   const ids = rows.map((r) => r.id)
   const [images, links] = await db.batch([
@@ -71,6 +74,8 @@ async function withRelations(
       .select({
         productId: productImages.productId,
         url: productImages.url,
+        thumbUrl: productImages.thumbUrl,
+        r2Key: productImages.r2Key,
         alt: productImages.alt,
         sortOrder: productImages.sortOrder,
       })
@@ -84,11 +89,12 @@ async function withRelations(
       })
       .from(productCategories)
       .innerJoin(categories, eq(categories.id, productCategories.categoryId))
-      // Las categorías ocultas no se exponen.
       .where(
         and(
           inArray(productCategories.productId, ids),
-          sql`${categories.isVisible} = 1`,
+          includeHiddenCategories
+            ? undefined
+            : sql`${categories.isVisible} = 1`,
         ),
       )
       .orderBy(asc(categories.sortOrder), asc(categories.name)),
@@ -106,10 +112,22 @@ async function withRelations(
     ...row,
     categoryIds: (linksByProduct.get(row.id) ?? []).map((l) => l.categoryId),
     images: (imagesByProduct.get(row.id) ?? []).map(
-      ({ url, alt, sortOrder }) => ({ url, alt, sortOrder }),
+      ({ url, thumbUrl, r2Key, alt, sortOrder }) => ({
+        url,
+        thumbUrl,
+        r2Key,
+        alt,
+        sortOrder,
+      }),
     ),
   }))
 }
+
+// La tienda no ve los datos de R2 de las imágenes.
+const toPublic = ({ images, ...product }: AdminProduct): Product => ({
+  ...product,
+  images: images.map(({ url, alt, sortOrder }) => ({ url, alt, sortOrder })),
+})
 
 export const productsRoute = new Hono<{ Bindings: Env }>()
   .use(publicCache)
@@ -128,7 +146,7 @@ export const productsRoute = new Hono<{ Bindings: Env }>()
         .offset((query.page - 1) * query.limit),
     ])
     const body: ProductList = {
-      items: await withRelations(db, rows),
+      items: (await withRelations(db, rows)).map(toPublic),
       total,
       page: query.page,
       limit: query.limit,
@@ -149,5 +167,5 @@ export const productsRoute = new Hono<{ Bindings: Env }>()
       .limit(1)
     if (!row) throw new ApiError(404, 'not_found', 'No existe ese producto')
     const [product] = await withRelations(db, [row])
-    return c.json(product)
+    return c.json(toPublic(product))
   })

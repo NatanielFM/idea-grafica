@@ -25,26 +25,34 @@ export const ProductImageSchema = z.object({
   sortOrder,
 })
 
-export const ProductSchema = z
-  .object({
-    id,
-    name: z.string().min(1),
-    slug,
-    shortDescription: z.string().max(140),
-    description: z.string(),
-    price: z.number().int().nonnegative().nullable(),
-    priceFrom: z.boolean(),
-    minQuantity: z.number().int().min(1).default(1),
-    categoryIds: z.array(id),
-    images: z.array(ProductImageSchema),
-    isFeatured: z.boolean(),
-    isVisible: z.boolean(),
-    sortOrder,
-  })
-  .refine((p) => !(p.priceFrom && p.price === null), {
-    message: 'priceFrom necesita un precio',
-    path: ['priceFrom'],
-  })
+// La regla de "Desde": la usan ProductSchema y el formulario del panel (admin-schema.ts).
+export const priceFromRule = {
+  check: (p: { price: number | null; priceFrom: boolean }) =>
+    !(p.priceFrom && p.price === null),
+  params: { message: 'priceFrom necesita un precio', path: ['priceFrom'] },
+}
+
+// Sin el refine, para poder extenderlo: Zod no deja extender un esquema que ya tiene refine.
+export const ProductFieldsSchema = z.object({
+  id,
+  name: z.string().min(1),
+  slug,
+  shortDescription: z.string().max(140),
+  description: z.string(),
+  price: z.number().int().nonnegative().nullable(),
+  priceFrom: z.boolean(),
+  minQuantity: z.number().int().min(1).default(1),
+  categoryIds: z.array(id),
+  images: z.array(ProductImageSchema),
+  isFeatured: z.boolean(),
+  isVisible: z.boolean(),
+  sortOrder,
+})
+
+export const ProductSchema = ProductFieldsSchema.refine(
+  priceFromRule.check,
+  priceFromRule.params,
+)
 
 export const SettingsSchema = z.object({
   businessName: z.string().min(1),

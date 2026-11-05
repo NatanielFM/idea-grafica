@@ -1,0 +1,96 @@
+import { z } from 'zod'
+import { ProductListSchema, ProductsQuerySchema } from './api-schema'
+import {
+  CategorySchema,
+  priceFromRule,
+  ProductFieldsSchema,
+  ProductImageSchema,
+} from './catalog-schema'
+
+// Contrato de /api/admin/*: el Worker valida lo que entra con estos esquemas y los formularios del panel
+// usan los mismos (React Hook Form + zodResolver), para que las reglas estén en un solo lugar.
+
+// Por el tope de 100 parámetros por consulta de D1: las imágenes y categorías de un producto se insertan
+// en un solo INSERT cada una (6 valores por imagen, 2 por categoría).
+export const MAX_PRODUCT_IMAGES = 12
+export const MAX_PRODUCT_CATEGORIES = 40
+
+const id = z.string().min(1)
+
+export const CategoryInputSchema = z.object({
+  name: z.string().trim().min(1, 'Poné un nombre').max(60),
+  description: z.string().trim().max(300).optional(),
+  isVisible: z.boolean().default(true),
+})
+
+export const AdminCategorySchema = CategorySchema.extend({
+  /** Todos los productos de la categoría, también los ocultos. */
+  productCount: z.number().int().nonnegative(),
+})
+
+export const ReorderSchema = z
+  .array(z.object({ id, sortOrder: z.number().int() }))
+  .min(1)
+
+/** En el panel, cada imagen trae también su miniatura y su clave de R2 (null si no está en R2). */
+export const AdminImageSchema = ProductImageSchema.extend({
+  thumbUrl: z.string().min(1).nullable().default(null),
+  r2Key: z.string().min(1).nullable().default(null),
+})
+
+export const AdminProductSchema = ProductFieldsSchema.extend({
+  images: z.array(AdminImageSchema),
+})
+
+// Lo que manda el formulario de producto (POST y PUT). id y slug los pone el servidor.
+export const ProductInputSchema = z
+  .object({
+    name: z.string().trim().min(1, 'Poné un nombre').max(120),
+    shortDescription: z.string().trim().max(140).default(''),
+    description: z.string().trim().max(5000).default(''),
+    price: z.number().int().nonnegative().nullable().default(null),
+    priceFrom: z.boolean().default(false),
+    minQuantity: z.number().int().min(1).default(1),
+    isFeatured: z.boolean().default(false),
+    isVisible: z.boolean().default(true),
+    sortOrder: z.number().int().default(0),
+    categoryIds: z
+      .array(id)
+      .max(MAX_PRODUCT_CATEGORIES)
+      .refine((ids) => new Set(ids).size === ids.length, 'Categoría repetida')
+      .default([]),
+    images: z.array(AdminImageSchema).max(MAX_PRODUCT_IMAGES).default([]),
+  })
+  .refine(priceFromRule.check, priceFromRule.params)
+
+/** PATCH /api/admin/products/:id: cambios rápidos desde la lista. */
+export const ProductPatchSchema = z
+  .object({
+    isVisible: z.boolean().optional(),
+    isFeatured: z.boolean().optional(),
+  })
+  .refine((p) => p.isVisible !== undefined || p.isFeatured !== undefined, {
+    message: 'Mandá isVisible o isFeatured',
+  })
+
+export const AdminProductsQuerySchema = ProductsQuerySchema.omit({
+  category: true,
+  featured: true,
+}).extend({
+  /** id de categoría (el panel las conoce por id). */
+  category: id.optional(),
+  uncategorized: z.literal('1').optional(),
+  visibility: z.enum(['visible', 'hidden']).optional(),
+})
+
+export const AdminProductListSchema = ProductListSchema.extend({
+  items: z.array(AdminProductSchema),
+})
+
+export type CategoryInput = z.infer<typeof CategoryInputSchema>
+export type AdminCategory = z.infer<typeof AdminCategorySchema>
+export type AdminImage = z.infer<typeof AdminImageSchema>
+export type AdminProduct = z.infer<typeof AdminProductSchema>
+export type ProductInput = z.infer<typeof ProductInputSchema>
+export type AdminProductsQuery = z.infer<typeof AdminProductsQuerySchema>
+export type AdminProductList = z.infer<typeof AdminProductListSchema>

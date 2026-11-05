@@ -4,8 +4,8 @@ Backend: Cloudflare Worker con Hono, rutas `/api/*`. Es el equivalente a la capa
 
 - `index.ts`: arma la app, monta las rutas y el manejador de errores. Lo que no es `/api` va a los archivos estáticos (fallback SPA).
 - `routes/`: un archivo por recurso (como un `@RestController` cada uno).
-- `middleware/`: manejo central de errores (`{ error: { code, message } }`) y, más adelante, auth.
-- `db/`: esquema de Drizzle y acceso a D1.
+- `middleware/`: manejo central de errores (`{ error: { code, message } }`), validación con Zod y auth (`access.ts`).
+- `db/`: esquema de Drizzle, acceso a D1 y slugs.
 
 ## API pública (solo lectura)
 
@@ -16,6 +16,8 @@ Backend: Cloudflare Worker con Hono, rutas `/api/*`. Es el equivalente a la capa
 | `GET /api/products?category=&q=&featured=1&page=&limit=` | `{ items, total, page, limit }` (`limit` máx. 100, por defecto 24) |
 | `GET /api/products/:slug`                                | Producto visible con imágenes y `categoryIds`, o 404               |
 
+Los parámetros se validan con Zod (`src/shared/api-schema.ts`): si no cumplen, 400 `invalid_query`. Las respuestas exitosas llevan `Cache-Control: public, max-age=60`. Una lista de productos usa 4 consultas (total, página, imágenes, categorías), sin importar cuántos productos traiga. Los tests (`routes/public.test.ts`) corren contra una D1 local con las migraciones aplicadas y datos de `test/seed.ts`.
+
 ## API de administración (`/api/admin/*`)
 
 Protegida dos veces: Cloudflare Access (aplicación self-hosted sobre `/admin` y `/api/admin`, política con los emails autorizados) y el middleware `middleware/access.ts`, que exige identidad en cada ruta:
@@ -24,10 +26,24 @@ Protegida dos veces: Cloudflare Access (aplicación self-hosted sobre `/admin` y
 2. Si no, valida con `jose` el JWT del header `Cf-Access-Jwt-Assertion`: firma contra las claves de `TEAM_DOMAIN/cdn-cgi/access/certs`, emisor `TEAM_DOMAIN` y audiencia `ACCESS_AUD`.
 3. Sin identidad válida: 401 `unauthorized`.
 
-| Ruta                | Devuelve                    |
-| ------------------- | --------------------------- |
-| `GET /api/admin/me` | `{ email }` del autenticado |
+| Ruta                                     | Hace                                                                                         |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `GET /api/admin/me`                      | `{ email }` del autenticado                                                                  |
+| `GET /api/admin/categories`              | Todas (también ocultas) con `productCount` de todos sus productos                            |
+| `POST /api/admin/categories`             | Crea; slug automático y al final de la lista. 201                                            |
+| `PUT /api/admin/categories/:id`          | Edita nombre, descripción y visibilidad. El slug no cambia                                   |
+| `DELETE /api/admin/categories/:id`       | Borra la categoría, no sus productos: `{ uncategorizedProducts }`                            |
+| `PATCH /api/admin/categories/reorder`    | Body `[{ id, sortOrder }]`. 204                                                              |
+| `GET /api/admin/products`                | `?q=&category=<id>&uncategorized=1&visibility=visible\|hidden&page=&limit=`, también ocultos |
+| `GET /api/admin/products/:id`            | Producto con categorías ocultas e imágenes con `thumbUrl` y `r2Key`                          |
+| `POST /api/admin/products`               | Crea con categorías e imágenes. 201                                                          |
+| `PUT /api/admin/products/:id`            | Reemplaza todo (categorías e imágenes incluidas). El slug no cambia                          |
+| `DELETE /api/admin/products/:id`         | Borra el producto, sus imágenes y vínculos. 204                                              |
+| `POST /api/admin/products/:id/duplicate` | Copia oculta llamada "… (copia)". 201                                                        |
+| `PATCH /api/admin/products/:id`          | Solo `isVisible` y/o `isFeatured`                                                            |
+| `GET` / `PUT /api/admin/settings`        | Lee y guarda todos los settings juntos                                                       |
 
-`routes/admin.test.ts` recorre todas las rutas registradas bajo `/api/admin` y falla si alguna responde sin identidad.
-
-Los parámetros se validan con Zod (`src/shared/api-schema.ts`): si no cumplen, 400 `invalid_query`. Las respuestas exitosas llevan `Cache-Control: public, max-age=60`. Una lista de productos usa 4 consultas (total, página, imágenes, categorías), sin importar cuántos productos traiga. Los tests (`routes/public.test.ts`) corren contra una D1 local con las migraciones aplicadas y datos de `test/seed.ts`.
+- Los cuerpos se validan con los esquemas de `src/shared/admin-schema.ts` (los mismos que usan los formularios). Si no cumplen, o el JSON está roto: 400 `invalid_body`.
+- Slug: `slugify` de `src/shared/slug.ts` (sin tildes, minúsculas, guiones); si ya existe, `-2`, `-3`… Se genera al crear y no cambia al renombrar, para no romper links compartidos.
+- Cada escritura actualiza `updated_at` (y `search_text` en productos). Las que tocan varias tablas van en un `db.batch()` (una transacción de D1).
+- `routes/admin.test.ts` recorre todas las rutas registradas bajo `/api/admin` y falla si alguna responde sin identidad. Los tests de cada endpoint usan `test/admin.ts`, que simula `ctx.access`.
