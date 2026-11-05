@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm'
+import { inArray, sql } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
@@ -42,14 +42,29 @@ export const adminRoute = new Hono<AdminEnv>()
   .get('/settings', async (c) => c.json(await readSettings(c.env.DB)))
   .get('/stats', async (c) => c.json(await readStats(c.env.DB)))
   // Se guardan todas las claves juntas, en un solo INSERT ... ON CONFLICT (un upsert).
+  // Las claves opcionales que no vienen (hoy, heroPhoto) se borran: así se quita la foto.
   .put('/settings', async (c) => {
     const input = await parseBody(SettingsSchema, c.req)
-    await drizzle(c.env.DB)
-      .insert(settings)
-      .values(Object.entries(input).map(([key, value]) => ({ key, value })))
-      .onConflictDoUpdate({
-        target: settings.key,
-        set: { value: sql`excluded.value` },
-      })
+    const before = await readSettings(c.env.DB)
+    const missing = Object.keys(SettingsSchema.shape).filter(
+      (key) => !(key in input),
+    )
+    const db = drizzle(c.env.DB)
+    await db.batch([
+      db
+        .insert(settings)
+        .values(Object.entries(input).map(([key, value]) => ({ key, value })))
+        .onConflictDoUpdate({
+          target: settings.key,
+          set: { value: sql`excluded.value` },
+        }),
+      db.delete(settings).where(inArray(settings.key, missing)),
+    ])
+    // La foto reemplazada o quitada ya no la usa nadie: se borra de R2 (después de guardar, nunca antes).
+    const old = before.heroPhoto
+    if (old && old.url !== input.heroPhoto?.url)
+      await c.env.IMAGES.delete(
+        [old.url, old.thumbUrl].map((u) => u.replace(/^\/img\//, '')),
+      )
     return c.json(input)
   })

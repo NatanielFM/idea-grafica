@@ -96,3 +96,59 @@ test('cinta: agregar, editar, reordenar y borrar con vista previa; hero en vivo;
   ).toBeAttached()
   await shop.close()
 })
+
+// PNG de 1 x 1 px: alcanza para recorrer subida, guardado y tienda.
+const tinyPng = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==',
+  'base64',
+)
+
+test('polaroid del hero: elegir foto, pedir descripción, verla en la tienda y quitarla', async ({
+  page,
+  browser,
+}) => {
+  await page.goto('/admin/configuracion')
+  await page.getByLabel('Elegir foto').setInputFiles({
+    name: 'taller.png',
+    mimeType: 'image/png',
+    buffer: tinyPng,
+  })
+  await expect(page.getByLabel('Cambiar foto')).toBeAttached()
+
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByText('Contá qué se ve en la foto')).toBeVisible()
+  await page.getByLabel('Qué se ve en la foto').fill('Taller de prueba')
+  await expect(
+    page
+      .getByTestId('settings-preview')
+      .getByRole('img', { name: 'Taller de prueba' }),
+  ).toBeAttached()
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByTestId('admin-notice')).toContainText(
+    'Guardaste la configuración',
+  )
+
+  const shop = await (await browser.newContext()).newPage()
+  await shop.goto('/')
+  await expect(
+    shop.getByRole('img', { name: 'Taller de prueba' }),
+  ).toHaveAttribute('src', /^\/img\//)
+
+  await page.getByRole('button', { name: 'Quitar foto' }).click()
+  // Se espera la respuesta del guardado: el aviso de antes puede seguir en pantalla.
+  const saved = page.waitForResponse(
+    (r) =>
+      r.url().endsWith('/api/admin/settings') && r.request().method() === 'PUT',
+  )
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  expect((await saved).ok()).toBe(true)
+  await shop.close()
+  // Contexto nuevo: /api/settings se guarda 60 s en el navegador (publicCache), un reload vería la foto vieja.
+  const fresh = await (await browser.newContext()).newPage()
+  await fresh.goto('/')
+  await expect(fresh.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(
+    fresh.getByRole('img', { name: 'Taller de prueba' }),
+  ).toHaveCount(0)
+  await fresh.close()
+})

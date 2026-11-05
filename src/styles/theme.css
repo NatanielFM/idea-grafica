@@ -91,10 +91,11 @@
 
   /*
    * Entradas de la home (propuestas para Animation Philosophy de DESIGN.md).
-   * Solo animan desde un estado inicial: el estado final es el normal, así que sin animación todo se ve igual.
+   * Solo animan desde un estado inicial (fill backwards): al terminar, la animación se suelta del todo.
+   * Con "both" quedaba retenida y Chrome dejaba el texto rasterizado como capa: el post-it se veía borroso.
    */
   /* Fade con leve subida: subtítulo y botones del hero; también la aparición al hacer scroll (.reveal) */
-  --animate-aparecer: aparecer 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-aparecer: aparecer 500ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
   @keyframes aparecer {
     from {
       opacity: 0;
@@ -102,25 +103,26 @@
     }
   }
   /* El resaltador se pasa de izquierda a derecha sobre la palabra */
-  --animate-resaltar: resaltar 600ms cubic-bezier(0.16, 1, 0.3, 1) 250ms both;
+  --animate-resaltar: resaltar 600ms cubic-bezier(0.16, 1, 0.3, 1) 250ms
+    backwards;
   @keyframes resaltar {
     from {
       clip-path: inset(0 100% 0 0);
     }
   }
   /* El subrayado se dibuja con la fibra (el path usa pathLength=1) */
-  --animate-trazar: trazar 700ms cubic-bezier(0.65, 0, 0.35, 1) 550ms both;
+  --animate-trazar: trazar 700ms cubic-bezier(0.65, 0, 0.35, 1) 550ms backwards;
   @keyframes trazar {
     from {
       stroke-dashoffset: 1;
     }
   }
   /* El post-it cae girado y se pega (transform se suma al rotate propio del post-it) */
-  --animate-pegar: pegar 500ms cubic-bezier(0.16, 1, 0.3, 1) 350ms both;
+  --animate-pegar: pegar 500ms cubic-bezier(0.16, 1, 0.3, 1) 350ms backwards;
   @keyframes pegar {
     from {
       opacity: 0;
-      transform: translateY(-16px) rotate(-6deg) scale(1.05);
+      transform: translateY(-16px) rotate(-6deg);
     }
   }
 

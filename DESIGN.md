@@ -142,7 +142,7 @@ Mobile-first: el primer valor es celular, el segundo escritorio (≥1024px).
 | imágenes dentro de tarjetas               | 14px                 | `--radius-media`   |
 | inputs y textareas                        | 14px                 | `--radius-input`   |
 | post-its                                  | 4px (papel cuadrado) | `--radius-postit`  |
-| secciones destacadas (hero, "Cómo pedir") | 32px                 | `--radius-section` |
+| secciones destacadas                      | 32px                 | `--radius-section` |
 
 ### Bordes
 
@@ -244,6 +244,12 @@ Set de SVG de trazo Tinta de 2–2.5px, extremos redondeados, sin relleno (o rel
 
 Cuadrado o rectángulo, fondo Amarillo Post-it, `--radius-postit`, `--shadow-postit`, rotado entre -3° y 3°, padding 16px. Texto Caveat 700 22px Tinta. Sin contorno. En la página de producto (aviso de mínimo) va sin rotación para no distraer.
 
+### Polaroid
+
+**Role:** una foto del taller o de un trabajo, pegada en el hero debajo del post-it. La elige la dueña desde Configuración (`settings.heroPhoto`, con texto alternativo obligatorio).
+
+Marco Blanco, `--radius-postit`, `--shadow-postit`, padding 12px con el borde de abajo más ancho (40px), rotada entre -3° y 3° (en el hero, -2°). Foto cuadrada con `object-fit: cover`, sin radio. Sin contorno. Sin foto, el marco muestra la bombita del logo en Tinta sobre Amarillo Suave. Como mucho 240px de ancho en celular y 288px en escritorio.
+
 ### Badge
 
 Píldora chica, 24px de alto, padding 2px 10px, Nunito 800 12px.
@@ -304,7 +310,7 @@ Bloques con la misma forma que el contenido final (imagen 1:1, dos líneas de te
 
 ### Hero
 
-Banda Papel (o Amarillo Suave), `--radius-section` en escritorio, padding 48px / 80px. Título `--text-display-lg` en Kaushan Script con una palabra en **Resaltador**, 2 o 3 **Garabatos** alrededor, subtítulo en `--text-body-lg` Grafito, botones `tinta` "Ver catálogo" y `contorno` "Escribinos por WhatsApp". A la derecha (escritorio) o debajo (celular), un **PostIt** rotado con "Ideas + Diseño + Impresión = Grandes proyectos ♡". Títulos y textos salen de `settings`.
+Banda Amarillo Suave de lado a lado (como "Cómo pedir"), sin radio, con el contenido centrado a 1200px; padding vertical 48px / 80px. Título `--text-display-lg` en Kaushan Script con una palabra en **Resaltador**, 2 o 3 **Garabatos** alrededor, subtítulo en `--text-body-lg` Grafito, botones `tinta` "Ver catálogo" y `contorno` "Escribinos por WhatsApp". A la derecha (escritorio) o debajo (celular), un **PostIt** rotado con "Ideas + Diseño + Impresión = Grandes proyectos ♡" y, debajo, una **Polaroid** (al lado del post-it entre 640 y 1023px). Los rayitos van pegados a la palabra resaltada, medidos en em, para que la sigan en cualquier ancho. Títulos, textos y foto salen de `settings`.
 
 ### Título de sección
 
@@ -362,7 +368,7 @@ Versión sobria del mismo sistema, pensada para trabajar rápido (también desde
 - No usar sombras difusas ni gradientes; la única sombra es la sombra sello.
 - No usar Kaushan Script ni Caveat en precios, botones, formularios, descripciones ni en el panel.
 - No poner más de un resaltador por título ni más de 3 garabatos por bloque.
-- No rotar tarjetas de producto, botones ni textos que hay que leer; la rotación es solo para post-its, badges y garabatos.
+- No rotar tarjetas de producto, botones ni textos que hay que leer; la rotación es solo para post-its, polaroids, badges y garabatos.
 - No usar radios menores a 14px en tarjetas, imágenes e inputs, ni botones que no sean píldora.
 - No quitar el foco visible ni bajar las áreas táctiles de 44px.
 
@@ -374,11 +380,11 @@ Versión sobria del mismo sistema, pensada para trabajar rápido (también desde
 | ----- | ---------------- | --------- | ------------------------------------------------------------ |
 | 1     | Papel            | `#FBF7EF` | Fondo de la página y del panel del carrito                   |
 | 2     | Blanco           | `#FFFFFF` | Tarjetas, inputs, buscador, botones de contorno              |
-| 3     | Amarillo Suave   | `#FFF6D1` | Bandas de sección alternas ("Cómo pedir"), fondo de imágenes |
+| 3     | Amarillo Suave   | `#FFF6D1` | Bandas de lado a lado (hero, "Cómo pedir"), fondo de imágenes |
 | 4     | Amarillo Post-it | `#FFE680` | Post-its y badges                                            |
 | 5     | Tinta            | `#1A1A1A` | Cinta de avisos, footer, botón principal, avisos             |
 
-Ritmo de scroll en la home: Cinta (Tinta) → Hero (Papel) → Chips + Destacados (Papel) → Cómo pedir (Amarillo Suave) → Catálogo (Papel) → Footer (Tinta).
+Ritmo de scroll en la home: Cinta (Tinta) → Hero (Amarillo Suave) → Destacados (Papel) → Cómo pedir (Amarillo Suave) → Catálogo (Papel) → Footer (Tinta).
 
 ## Imagery
 
@@ -399,12 +405,13 @@ Movimiento mínimo y con propósito:
 - Contador del carrito: rebote de 250ms al agregar.
 - Panel del carrito: deslizamiento de 250ms.
 - Esqueletos: pulso suave de opacidad.
-- Entrada del hero (el momento propio de la marca): el **Resaltador** se pasa de izquierda a derecha sobre la palabra (600ms), el subrayado ondulado se dibuja como un trazo de fibra (700ms), el **PostIt** cae girado y se pega (500ms), y subtítulo y botones aparecen con fade y 12px de subida, escalonados. El título no se anima: es lo primero que se lee.
+- Entrada del hero (el momento propio de la marca): el **Resaltador** se pasa de izquierda a derecha sobre la palabra (600ms), el subrayado ondulado se dibuja como un trazo de fibra (700ms), el **PostIt** y después la **Polaroid** caen girados y se pegan (500ms), y subtítulo y botones aparecen con fade y 12px de subida, escalonados. El título no se anima: es lo primero que se lee.
 - Al hacer scroll: títulos de sección, tarjetas de producto y pasos de "Cómo pedir" aparecen con fade y 12px de subida, atados al scroll (`animation-timeline: view()`). Sin soporte del navegador, se ven quietos.
 - Hover de tarjeta: la foto hace zoom a 1.05 en 300ms, dentro de su marco.
 - Chips: cambio de color en 150ms.
 - Curva de las entradas: `cubic-bezier(0.16, 1, 0.3, 1)` (desacelera al llegar). Sin rebotes ni efectos elásticos.
 - Toda animación arranca desde un estado inicial y termina en el estado normal: sin animación, la página se ve igual.
+- Las entradas usan `animation-fill-mode: backwards`, nunca `both`: al terminar, la animación se suelta y el texto vuelve a dibujarse nítido (retenida, Chrome lo deja rasterizado y se ve borroso).
 - Con `prefers-reduced-motion: reduce`, todo lo anterior se desactiva salvo cambios de opacidad instantáneos.
 
 ---
@@ -423,7 +430,7 @@ Quick Color Reference:
 Example Component Prompts:
 
 1. **ProductCard:** fondo #FFFFFF, radio 20px, borde 1.5px #1A1A1A, padding 12px. Imagen 1:1 con radio 14px y fondo #FFF6D1. Nombre Nunito 700 16px #1A1A1A en 2 líneas, descripción Nunito 400 14px #4A4740 en 2 líneas, precio Nunito 800 18px con tnum. Fila de acciones: botón píldora #FFD43B con texto #1A1A1A "Agregar" y botón circular de 44px #1A1A1A con logo de WhatsApp blanco. Hover: box-shadow 4px 4px 0 #1A1A1A y translate(-2px,-2px).
-2. **Hero:** fondo #FBF7EF. Título Kaushan Script 56px (96px en escritorio) #1A1A1A, line-height 1.05, con la palabra "ideas" sobre un trazo de resaltador SVG #FFD43B rotado -2°. Rayitos y un corazón dibujados con trazo #1A1A1A de 2px alrededor. Subtítulo Nunito 18px #4A4740. Botones: píldora #1A1A1A con texto blanco "Ver catálogo" y píldora blanca con borde 1.5px #1A1A1A "Escribinos por WhatsApp". Post-it #FFE680 rotado 3° con "Ideas + Diseño + Impresión = Grandes proyectos ♡" en Caveat 700 22px.
+2. **Hero:** banda #FFF6D1 de lado a lado. Título Kaushan Script 56px (96px en escritorio) #1A1A1A, line-height 1.05, con la palabra "ideas" sobre un trazo de resaltador SVG #FFD43B rotado -2°. Rayitos y un corazón dibujados con trazo #1A1A1A de 2px alrededor. Subtítulo Nunito 18px #4A4740. Botones: píldora #1A1A1A con texto blanco "Ver catálogo" y píldora blanca con borde 1.5px #1A1A1A "Escribinos por WhatsApp". Post-it #FFE680 rotado 3° con "Ideas + Diseño + Impresión = Grandes proyectos ♡" en Caveat 700 22px.
 3. **Cinta de avisos:** banda #1A1A1A de 32px, texto #FFD43B Nunito 800 12px mayúsculas 0.06em, mensajes separados por un corazón #FFD43B, desplazamiento continuo.
 4. **Chips de categorías:** píldoras de 40px, Nunito 700 14px. Inactivo: fondo #FFFFFF, borde 1.5px #1A1A1A. Activo: fondo #1A1A1A, texto #FFD43B. Generados desde la lista de categorías, "Todos" primero.
 5. **Cart Drawer:** panel derecho de 420px (pantalla completa en celular), fondo #FBF7EF, borde izquierdo 1.5px #1A1A1A. Título "Tu pedido" en Kaushan Script 32px. Ítems con miniatura 64px, stepper píldora y botón quitar. Campos Nombre y Comentarios. "Total estimado" en Nunito 800 20px y nota "Los precios finales se confirman por WhatsApp" en #6F6A5F 13px. Botón fijo abajo: píldora #1A1A1A, logo de WhatsApp blanco, "Confirmar pedido por WhatsApp".

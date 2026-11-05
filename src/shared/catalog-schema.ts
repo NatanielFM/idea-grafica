@@ -58,6 +58,16 @@ export const ProductSchema = ProductFieldsSchema.refine(
 
 export const MAX_MARQUEE_MESSAGES = 10
 
+// Solo fotos subidas a nuestro R2 (/img/...): nunca una URL de otro sitio.
+const r2ImageUrl = z.string().regex(/^\/img\/[\w/-]+\.webp$/)
+
+/** Foto de la polaroid del hero. Sin foto, la polaroid muestra la bombita. */
+export const HeroPhotoSchema = z.object({
+  url: r2ImageUrl,
+  thumbUrl: r2ImageUrl,
+  alt: z.string().trim().min(1).max(140), // obligatorio: accesibilidad
+})
+
 // Los topes son los mismos que muestra el formulario de Configuración (SettingsPage) con sus mensajes.
 export const SettingsSchema = z.object({
   businessName: z.string().min(1).max(60),
@@ -68,6 +78,8 @@ export const SettingsSchema = z.object({
   marqueeMessages: z.array(z.string().min(1).max(60)).max(MAX_MARQUEE_MESSAGES),
   heroTitle: z.string().min(1).max(80),
   heroSubtitle: z.string().max(200),
+  // Opcional: sin la clave en la base, no hay foto (el seed nunca la pisa).
+  heroPhoto: HeroPhotoSchema.optional(),
 })
 
 export const CatalogSchema = z
@@ -111,4 +123,5 @@ export type Category = z.infer<typeof CategorySchema>
 export type ProductImage = z.infer<typeof ProductImageSchema>
 export type Product = z.infer<typeof ProductSchema>
 export type Settings = z.infer<typeof SettingsSchema>
+export type HeroPhoto = z.infer<typeof HeroPhotoSchema>
 export type Catalog = z.infer<typeof CatalogSchema>

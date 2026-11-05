@@ -15,6 +15,7 @@ import {
   type Settings,
 } from '../../shared/catalog-schema'
 import { ArrowDownIcon, ArrowUpIcon } from '../../components/admin/admin-icons'
+import HeroPhotoField from '../../components/admin/HeroPhotoField'
 import PageHeader from '../../components/admin/PageHeader'
 import QueryState from '../../components/admin/QueryState'
 import Hero from '../../components/home/Hero'
@@ -52,6 +53,17 @@ const FormSchema = z.object({
     .string()
     .trim()
     .max(200, 'Es muy largo: máximo 200 caracteres'),
+  heroPhoto: z
+    .object({
+      url: z.string(),
+      thumbUrl: z.string(),
+      alt: z
+        .string()
+        .trim()
+        .min(1, 'Contá qué se ve en la foto')
+        .max(140, 'Es muy largo: máximo 140 caracteres'),
+    })
+    .optional(),
   marquee: z.array(
     z.object({
       text: z
@@ -272,6 +284,17 @@ function SettingsForm({ settings }: { settings: Settings }) {
             {...form.register('heroSubtitle')}
           />
         </Field>
+        {/* Controlado a mano (no register): el objeto entero aparece o desaparece con la foto */}
+        <HeroPhotoField
+          value={values.heroPhoto}
+          altError={errors.heroPhoto?.alt?.message}
+          onChange={(photo) =>
+            form.setValue('heroPhoto', photo, {
+              shouldDirty: true,
+              shouldValidate: form.formState.isSubmitted,
+            })
+          }
+        />
       </Section>
 
       <Section title="Cinta de avisos">
