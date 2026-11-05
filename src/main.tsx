@@ -51,6 +51,10 @@ const router = createBrowserRouter([
     children: [
       { index: true, loader: () => redirect('/admin/productos') },
       {
+        path: 'resumen',
+        lazy: adminPage(() => import('./pages/admin/SummaryPage')),
+      },
+      {
         path: 'productos',
         lazy: adminPage(() => import('./pages/admin/ProductsPage')),
       },

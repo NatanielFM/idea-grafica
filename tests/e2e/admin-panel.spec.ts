@@ -19,12 +19,12 @@ test('entrar a /admin lleva a Productos y muestra el email de la sesión', async
   await expect(page.getByTestId('admin-email')).toHaveText('admin@dev.local')
 })
 
-test('el menú tiene las cinco opciones y Salir va al logout de Access', async ({
+test('el menú tiene las seis opciones y Salir va al logout de Access', async ({
   page,
 }) => {
   await page.goto('/admin/productos')
   const nav = page.getByRole('navigation', { name: 'Panel' })
-  for (const name of ['Productos', 'Categorías', 'Configuración'])
+  for (const name of ['Resumen', 'Productos', 'Categorías', 'Configuración'])
     await expect(nav.getByRole('link', { name })).toBeVisible()
   await expect(
     nav.getByRole('link', { name: /Ver la tienda/ }),
@@ -71,5 +71,26 @@ test('si una parte del panel no baja (se publicó otra versión), pide recargar 
     'No pudimos abrir el panel',
   )
   await expect(page.getByRole('button', { name: 'Recargar' })).toBeVisible()
+  await expectAccessible(page)
+})
+
+test('Resumen: pedidos y consultas de 30 días y los más consultados, accesible', async ({
+  page,
+}) => {
+  await page.goto('/admin/productos')
+  await page
+    .getByRole('navigation', { name: 'Panel' })
+    .getByRole('link', { name: 'Resumen' })
+    .click()
+  await expect(page).toHaveURL(/\/admin\/resumen$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Resumen')
+  await expect(page.getByText(/^Del \d+ de \S+ al \d+ de \S+/)).toBeVisible()
+  for (const label of ['Pedidos', 'Consultas'])
+    await expect(
+      page.getByRole('term').filter({ hasText: label }),
+    ).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Los más consultados' }),
+  ).toBeVisible()
   await expectAccessible(page)
 })

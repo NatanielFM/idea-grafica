@@ -1,3 +1,4 @@
+import { trackEvent } from '../../lib/events'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
@@ -127,6 +128,10 @@ export default function CartDrawer({ settings }: { settings: Settings }) {
     const message = buildOrderMessage(items, values, settings, SITE_URL)
     const url = buildWhatsAppUrl(settings.whatsappNumber, message)
     window.open(url, '_blank', 'noopener,noreferrer')
+    trackEvent(
+      'order',
+      items.map((i) => i.productId),
+    )
     setSent({ url, phase: 'opened' })
   }
 

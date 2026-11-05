@@ -1,3 +1,4 @@
+import { trackEvent } from '../lib/events'
 import { useQuery, useSuspenseQueries } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -65,6 +66,7 @@ function PurchasePanel({ product }: { product: Product }) {
           rel="noopener noreferrer"
           variant="whatsapp"
           className="w-full"
+          onClick={() => trackEvent('inquiry', [product.id])}
           aria-label={`Consultar por WhatsApp sobre ${product.name} (se abre en una pestaña nueva)`}
         >
           Consultar por WhatsApp

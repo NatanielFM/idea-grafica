@@ -3,6 +3,7 @@ import {
   AdminCategorySchema,
   AdminProductListSchema,
   AdminProductSchema,
+  StatsSchema,
   type AdminProductsQuery,
   type CategoryInput,
   type ProductInput,
@@ -126,5 +127,8 @@ export const deleteProduct = (id: string) => remove(`/products/${id}`)
 
 // Configuración
 export const adminSettings = () => get('/settings', SettingsSchema)
+
+// Resumen
+export const adminStats = () => get('/stats', StatsSchema)
 export const saveSettings = (input: Settings) =>
   send('PUT', '/settings', input, SettingsSchema)

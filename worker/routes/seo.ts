@@ -127,6 +127,12 @@ async function render<T>(
   ])
   const site = siteUrl(c.env)
   const page = toPage(value, settings, site)
+  // Cloudflare Web Analytics: sin cookies y sin datos personales; "spa" cuenta también los cambios de página
+  // que hace React Router sin recargar. El panel (/admin) no lo lleva: no pasa por acá.
+  const token = c.env.CF_ANALYTICS_TOKEN
+  const beacon = token
+    ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="${esc(JSON.stringify({ token, spa: true }))}"></script>`
+    : ''
   const res = new HTMLRewriter()
     .on('title', {
       element: (el) => {
@@ -136,9 +142,9 @@ async function render<T>(
     .on('head', {
       element: (el) => {
         el.append(
-          page
+          (page
             ? headTags(site, settings, page)
-            : '<meta name="robots" content="noindex">',
+            : '<meta name="robots" content="noindex">') + beacon,
           { html: true },
         )
       },

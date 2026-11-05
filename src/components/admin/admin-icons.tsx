@@ -23,6 +23,11 @@ export const BoxIcon = (p: IconProps) => (
     <path d="m4 7.5 8-4 8 4v9l-8 4-8-4zM4 7.5l8 4 8-4M12 11.5v9" />
   </Icon>
 )
+export const ChartIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M5 20v-7M12 20V5M19 20V10M3 20h18" />
+  </Icon>
+)
 export const TagIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M3.5 12.5V4.5h8l9 9-8 8zM8 8.5h.01" />

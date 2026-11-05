@@ -1,3 +1,4 @@
+import { trackEvent } from '../../lib/events'
 import { Link } from 'react-router'
 import { addProductToCart } from '../../lib/cart-actions'
 import type { Product } from '../../shared/catalog-schema'
@@ -63,6 +64,7 @@ export default function ProductCard({
             variant="contorno"
             size="icon"
             icon={<WhatsAppIcon />}
+            onClick={() => trackEvent('inquiry', [product.id])}
             aria-label={`Consultar por WhatsApp sobre ${product.name} (se abre en una pestaña nueva)`}
           />
         </div>

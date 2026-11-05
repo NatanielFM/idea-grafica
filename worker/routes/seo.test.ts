@@ -163,3 +163,21 @@ describe('sitemap, robots y manifest', () => {
     })
   })
 })
+
+describe('Cloudflare Web Analytics', () => {
+  it('sin token no hay script; con token va el beacon con spa', async () => {
+    expect((await html('/')).body).not.toContain('cloudflareinsights')
+    const res = await app.request(
+      '/',
+      {},
+      {
+        ...testEnv,
+        CF_ANALYTICS_TOKEN: 'abc123',
+      },
+    )
+    const body = await res.text()
+    expect(body).toContain(
+      '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&#34;token&#34;:&#34;abc123&#34;,&#34;spa&#34;:true}"></script>',
+    )
+  })
+})

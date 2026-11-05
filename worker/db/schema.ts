@@ -83,3 +83,18 @@ export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: text('value', { mode: 'json' }).notNull(), // JSON guardado como TEXT
 })
+
+// Cuántas veces se tocó "Confirmar pedido" y "Consultar": una fila por día (hora de Argentina) y producto, con
+// product_id '' para el total del día (un pedido con 3 productos suma 1 pedido, no 3). Agregada a propósito: cada
+// clic suma 1 a una fila del día y nunca crea una fila por clic (D1 gratis: 100.000 filas escritas por día).
+// Sin clave foránea: si se borra un producto, su historia queda.
+export const dailyStats = sqliteTable(
+  'daily_stats',
+  {
+    day: text('day').notNull(), // AAAA-MM-DD
+    productId: text('product_id').notNull(),
+    orders: integer('orders').notNull().default(0),
+    inquiries: integer('inquiries').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.productId] })],
+)

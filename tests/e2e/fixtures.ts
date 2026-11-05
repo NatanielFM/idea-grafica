@@ -1,14 +1,21 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test as base, expect, type Page } from '@playwright/test'
 
-// Lo mismo que @playwright/test, con dos agregados que usan todos los specs (importan de acá):
+// Lo mismo que @playwright/test, con estos agregados para todos los specs (importan de acá):
+// - Contra producción, POST /api/events no llega al Worker (no ensucia las métricas reales).
 // - SLOW_NETWORK=1 simula la red del celular de Lighthouse: 1,6 Mbps de bajada, 750 kbps de subida y 150 ms
 //   de ida y vuelta (Chrome DevTools Protocol, solo Chromium). Sirve para correr la suite contra producción.
 // - expectAccessible(page): revisa la página con axe (reglas WCAG 2.2 A y AA) y falla si encuentra algo.
 export * from '@playwright/test'
 
 export const test = base.extend({
-  page: async ({ page }, provide) => {
+  page: async ({ page, baseURL }, provide) => {
+    // Contra producción, los clics de los tests en "Confirmar pedido" y "Consultar" no tienen que sumar en el
+    // Resumen de la dueña: el aviso a /api/events se responde acá, sin llegar al Worker.
+    if (!/\/\/(localhost|127\.0\.0\.1)\b/.test(baseURL ?? ''))
+      await page
+        .context()
+        .route('**/api/events', (route) => route.fulfill({ status: 204 }))
     if (process.env.SLOW_NETWORK) {
       const cdp = await page.context().newCDPSession(page)
       await cdp.send('Network.emulateNetworkConditions', {

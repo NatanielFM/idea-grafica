@@ -122,3 +122,22 @@ export type ProductInput = z.infer<typeof ProductInputSchema>
 export type AdminProductsQuery = z.infer<typeof AdminProductsQuerySchema>
 export type AdminProductList = z.infer<typeof AdminProductListSchema>
 export type UploadResult = z.infer<typeof UploadResultSchema>
+
+/** GET /api/admin/stats: lo que se tocó en la tienda en los últimos 30 días (hora de Argentina). */
+export const StatsSchema = z.object({
+  from: z.string(),
+  to: z.string(),
+  orders: z.number().int().nonnegative(),
+  inquiries: z.number().int().nonnegative(),
+  /** Los 5 más consultados. name es null si el producto ya se borró. */
+  topProducts: z.array(
+    z.object({
+      productId: z.string(),
+      name: z.string().nullable(),
+      inquiries: z.number().int().positive(),
+      orders: z.number().int().nonnegative(),
+    }),
+  ),
+})
+
+export type Stats = z.infer<typeof StatsSchema>

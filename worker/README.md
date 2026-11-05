@@ -52,6 +52,7 @@ Además, en todo `/api/admin` (`routes/admin.ts`):
 | `PATCH /api/admin/products/:id`          | Solo `isVisible` y/o `isFeatured`                                                            |
 | `GET` / `PUT /api/admin/settings`        | Lee y guarda todos los settings juntos                                                       |
 | `POST /api/admin/uploads`                | Multipart `image` + `thumb` (JPEG, PNG o WebP, 5 MB c/u) → `{ url, thumbUrl, r2Key }`. 201   |
+| `GET /api/admin/stats`                   | Pedidos y consultas de los últimos 30 días y los 5 más consultados (pantalla Resumen)        |
 
 - Los cuerpos se validan con los esquemas de `src/shared/admin-schema.ts` (los mismos que usan los formularios). Si no cumplen, o el JSON está roto: 400 `invalid_body`.
 - Slug: `slugify` de `src/shared/slug.ts` (sin tildes, minúsculas, guiones); si ya existe, `-2`, `-3`… Se genera al crear y no cambia al renombrar, para no romper links compartidos.
@@ -75,3 +76,10 @@ WhatsApp, Facebook y Google leen el HTML sin ejecutar JavaScript, así que el Wo
 - `og:image`: la primera foto del producto que no sea SVG; si no hay, `/og-default.png` (1200 × 630). Esa imagen y los íconos de la bombita (`public/icons/`) los genera `node scripts/brand-assets.ts`.
 - Producto o categoría inexistente u oculta: 404 con `noindex` (la SPA muestra "Página no encontrada").
 - `/sitemap.xml` (inicio, categorías y productos visibles), `/robots.txt` (sin `/admin` ni `/api`) y `/manifest.webmanifest` (nombre de settings).
+
+## Métricas
+
+- **Cloudflare Web Analytics** (visitas, páginas, países, dispositivos; sin cookies): `routes/seo.ts` agrega el script de Cloudflare al HTML que arma el Worker si `CF_ANALYTICS_TOKEN` (vars de `wrangler.jsonc`) tiene el token del sitio. Vacío = sin medición (local y tests). El panel no lo lleva.
+- **`POST /api/events`** `{ type: 'order' | 'inquiry', productIds }` (`routes/events.ts`): la tienda avisa al tocar "Confirmar pedido" (todos los productos del carrito) y "Consultar" (uno). Suma 1 en `daily_stats`: una fila por día (hora de Argentina) y producto, más la fila `product_id = ''` con el total del día (un pedido de 3 productos es 1 pedido). Upsert: un clic nunca crea una fila por clic. Solo cuentan productos visibles; un id inventado no escribe nada.
+- Validación con `EventSchema` (`src/shared/api-schema.ts`), cuerpo de 8 KB como máximo, `Content-Type: application/json` obligatorio (415) y **30 avisos por minuto por IP** con el binding `EVENTS_LIMITER` (Rate Limiting de Workers, en el borde y sin escribir en D1): 429.
+- Contra producción, los tests e2e responden `/api/events` sin llegar al Worker (`tests/e2e/fixtures.ts`): no suman en el Resumen.

@@ -32,3 +32,16 @@ export const ProductListSchema = z.object({
 export type ProductsQuery = z.infer<typeof ProductsQuerySchema>
 export type PublicCategory = z.infer<typeof PublicCategorySchema>
 export type ProductList = z.infer<typeof ProductListSchema>
+
+// POST /api/events: la tienda avisa que se tocó "Confirmar pedido" (todos los productos del carrito) o
+// "Consultar" (un producto). Tope de 50 productos: un carrito real no llega y el cuerpo queda chico.
+export const EventSchema = z.object({
+  type: z.enum(['order', 'inquiry']),
+  productIds: z
+    .array(z.string().min(1).max(64))
+    .min(1)
+    .max(50)
+    .refine((ids) => new Set(ids).size === ids.length, 'Producto repetido'),
+})
+
+export type StoreEvent = z.infer<typeof EventSchema>

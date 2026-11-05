@@ -7,6 +7,7 @@ import { settingsQuery } from '../../lib/queries'
 import { BombitaIcon } from '../ui/icons'
 import {
   BoxIcon,
+  ChartIcon,
   GearIcon,
   LogoutIcon,
   StoreIcon,
@@ -17,12 +18,13 @@ import Toaster from './Toaster'
 
 type Item = {
   label: string
-  /** Texto corto de la barra inferior del celular (con 5 ítems en 360 px no entra el largo). */
+  /** Texto corto de la barra inferior del celular (con 6 ítems en 360 px no entra el largo). */
   short: string
   icon: ReactNode
 }
 
 const items = {
+  summary: { label: 'Resumen', short: 'Resumen', icon: <ChartIcon /> },
   products: { label: 'Productos', short: 'Productos', icon: <BoxIcon /> },
   categories: { label: 'Categorías', short: 'Categ.', icon: <TagIcon /> },
   settings: { label: 'Configuración', short: 'Config.', icon: <GearIcon /> },
@@ -45,7 +47,7 @@ function Content({ item }: { item: Item }) {
 
 const itemClass = cn(
   'flex min-h-11 items-center gap-3 text-small font-bold',
-  // Celular: ícono arriba y texto abajo, en una barra de 5 columnas iguales.
+  // Celular: ícono arriba y texto abajo, en una barra de 6 columnas iguales.
   'max-md:flex-1 max-md:flex-col max-md:justify-center max-md:gap-0.5 max-md:text-caption',
   'md:rounded-r-input md:px-3 md:py-2 md:hover:bg-amarillo-suave',
 )
@@ -65,6 +67,9 @@ function Nav() {
       className="fixed inset-x-0 bottom-0 z-30 flex border-t border-borde bg-blanco md:inset-y-0 md:right-auto md:w-60 md:flex-col md:gap-1 md:border-t-0 md:border-r md:px-3 md:pb-4"
     >
       <Brand className="mb-4 h-16 px-3 max-md:hidden" />
+      <NavLink to="/admin/resumen" className={link}>
+        <Content item={items.summary} />
+      </NavLink>
       <NavLink to="/admin/productos" className={link}>
         <Content item={items.products} />
       </NavLink>

@@ -7,6 +7,7 @@ import {
   adminProduct,
   adminProducts,
   adminSettings,
+  adminStats,
 } from './admin-api'
 import { queryClient } from './queries'
 
@@ -18,6 +19,7 @@ export const adminKeys = {
     ['admin', 'products', query] as const,
   product: (id: string) => ['admin', 'product', id] as const,
   settings: ['admin', 'settings'] as const,
+  stats: ['admin', 'stats'] as const,
 }
 
 // Los datos del panel siempre se piden frescos: es quien edita, no puede ver una lista de hace 5 minutos.
@@ -45,6 +47,11 @@ export const adminProductQuery = (id: string) =>
     queryFn: () => adminProduct(id),
     ...fresh,
   })
+export const adminStatsQuery = queryOptions({
+  queryKey: adminKeys.stats,
+  queryFn: adminStats,
+  ...fresh,
+})
 export const adminSettingsQuery = queryOptions({
   queryKey: adminKeys.settings,
   queryFn: adminSettings,

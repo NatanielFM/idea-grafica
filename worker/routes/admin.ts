@@ -11,6 +11,7 @@ import { ApiError } from '../middleware/errors'
 import { parseBody } from '../middleware/validate'
 import { adminCategoriesRoute } from './admin-categories'
 import { adminProductsRoute } from './admin-products'
+import { readStats } from './events'
 import { uploadsRoute } from './images'
 import { readSettings } from './settings'
 
@@ -39,6 +40,7 @@ export const adminRoute = new Hono<AdminEnv>()
   .route('/products', adminProductsRoute)
   .route('/uploads', uploadsRoute)
   .get('/settings', async (c) => c.json(await readSettings(c.env.DB)))
+  .get('/stats', async (c) => c.json(await readStats(c.env.DB)))
   // Se guardan todas las claves juntas, en un solo INSERT ... ON CONFLICT (un upsert).
   .put('/settings', async (c) => {
     const input = await parseBody(SettingsSchema, c.req)
