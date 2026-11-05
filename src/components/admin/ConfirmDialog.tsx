@@ -7,6 +7,7 @@ type ConfirmDialogProps = {
   title: string
   children: ReactNode
   confirmLabel: string
+  cancelLabel?: string
   /** Acción destructiva: botón de contorno con texto y borde de error (DESIGN.md). */
   destructive?: boolean
   busy?: boolean
@@ -20,6 +21,7 @@ export default function ConfirmDialog({
   title,
   children,
   confirmLabel,
+  cancelLabel = 'Cancelar',
   destructive,
   busy,
   onConfirm,
@@ -30,7 +32,7 @@ export default function ConfirmDialog({
       <div className="mt-3 text-grafito">{children}</div>
       <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Button variant="contorno" onClick={onCancel} disabled={busy}>
-          Cancelar
+          {cancelLabel}
         </Button>
         <Button
           variant={destructive ? 'contorno' : 'tinta'}

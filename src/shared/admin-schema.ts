@@ -5,6 +5,7 @@ import {
   priceFromRule,
   ProductFieldsSchema,
   ProductImageSchema,
+  SlugSchema,
 } from './catalog-schema'
 
 // Contrato de /api/admin/*: el Worker valida lo que entra con estos esquemas y los formularios del panel
@@ -52,10 +53,12 @@ export const AdminProductSchema = ProductFieldsSchema.extend({
   images: z.array(AdminImageSchema),
 })
 
-// Lo que manda el formulario de producto (POST y PUT). id y slug los pone el servidor.
+// Lo que manda el formulario de producto (POST y PUT). El id lo pone el servidor; el slug también, salvo que
+// el formulario mande uno (el campo "link" editable): sin slug, al crear se arma con el nombre y al editar no cambia.
 export const ProductInputSchema = z
   .object({
     name: z.string().trim().min(1, 'Poné un nombre').max(120),
+    slug: SlugSchema.optional(),
     shortDescription: z.string().trim().max(140).default(''),
     description: z.string().trim().max(5000).default(''),
     price: z.number().int().nonnegative().nullable().default(null),

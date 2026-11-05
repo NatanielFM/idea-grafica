@@ -132,6 +132,19 @@ describe('POST /api/admin/products', () => {
     expect(await slugOf()).toBe('taza-3')
   })
 
+  it('con slug explícito lo usa; si lo tiene otro producto: 409', async () => {
+    const made = await send('', 'POST', { name: 'Taza', slug: 'mi-taza' })
+    expect(parse(made.product).slug).toBe('mi-taza')
+    const clash = await send('', 'POST', { name: 'Otra', slug: 'mi-taza' })
+    expect(clash.status).toBe(409)
+    await expectInvalidBody(
+      await asAdmin('/api/admin/products', 'POST', {
+        name: 'X',
+        slug: 'No Valido',
+      }),
+    )
+  })
+
   it.each([
     ['sin nombre', {}],
     ['"Desde" sin precio', { name: 'X', priceFrom: true }],
@@ -166,6 +179,21 @@ describe('PUT /api/admin/products/:id', () => {
     expect(await ids('?q=imperial')).toEqual(['taza'])
     expect(await ids('?q=ñoña')).toEqual([])
     expect(await updatedAt('products', 'taza')).toBeGreaterThan(0)
+  })
+
+  it('cambia el slug si viene uno libre; el suyo propio no choca; el de otro es 409', async () => {
+    const renamed = await send('/taza', 'PUT', {
+      name: 'Taza',
+      slug: 'taza-nueva',
+    })
+    expect(parse(renamed.product).slug).toBe('taza-nueva')
+    const same = await send('/taza', 'PUT', {
+      name: 'Taza',
+      slug: 'taza-nueva',
+    })
+    expect(same.status).toBe(200)
+    const clash = await send('/taza', 'PUT', { name: 'Taza', slug: 'bolsa' })
+    expect(clash.status).toBe(409)
   })
 
   it('404 si no existe y 400 si el cuerpo es inválido', async () => {

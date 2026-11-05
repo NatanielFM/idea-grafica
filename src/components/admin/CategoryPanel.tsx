@@ -27,6 +27,8 @@ type CategoryPanelProps = {
   /** null = categoría nueva. */
   category: AdminCategory | null
   onClose: () => void
+  /** Con la categoría ya guardada (la pantalla de productos la deja elegida). */
+  onSaved?: (category: AdminCategory) => void
 }
 
 // Panel lateral para crear y editar (DESIGN.md: crear y editar sin salir de la lista).
@@ -34,6 +36,7 @@ export default function CategoryPanel({
   open,
   category,
   onClose,
+  onSaved,
 }: CategoryPanelProps) {
   return (
     <Modal
@@ -42,7 +45,7 @@ export default function CategoryPanel({
       variant="side"
       title={category ? 'Editar categoría' : 'Nueva categoría'}
     >
-      <CategoryForm category={category} onClose={onClose} />
+      <CategoryForm category={category} onClose={onClose} onSaved={onSaved} />
     </Modal>
   )
 }
@@ -50,10 +53,8 @@ export default function CategoryPanel({
 function CategoryForm({
   category,
   onClose,
-}: {
-  category: AdminCategory | null
-  onClose: () => void
-}) {
+  onSaved,
+}: Pick<CategoryPanelProps, 'category' | 'onClose' | 'onSaved'>) {
   const notices = useNotices()
   const form = useForm<
     FormInput,
@@ -79,6 +80,7 @@ function CategoryForm({
       notices.ok(
         category ? 'Categoría guardada' : `Creaste la categoría ${saved.name}`,
       )
+      onSaved?.(saved)
       onClose()
     },
     onError: (e) =>

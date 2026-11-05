@@ -1,4 +1,4 @@
-import { and, count, eq, inArray, sql } from 'drizzle-orm'
+import { and, count, eq, inArray, ne, sql } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'
 import { Hono } from 'hono'
 import {
@@ -79,6 +79,21 @@ async function assertCategoriesExist(db: Db, ids: string[]) {
     )
 }
 
+// Con slug explícito se comprueba que no lo use otro producto (409); sin él, al crear se elige uno libre.
+async function chooseSlug(db: Db, input: ProductInput, id?: string) {
+  if (!input.slug) return freeSlug(db, products, input.name, 'producto')
+  const [clash] = await db
+    .select({ id: products.id })
+    .from(products)
+    .where(
+      and(eq(products.slug, input.slug), id ? ne(products.id, id) : undefined),
+    )
+    .limit(1)
+  if (clash)
+    throw new ApiError(409, 'slug_taken', 'Ese link ya lo usa otro producto')
+  return input.slug
+}
+
 // Columnas de products que vienen del formulario. search_text se recalcula en cada escritura;
 // updated_at lo pone Drizzle en cada update (schema.ts, $onUpdate).
 const productValues = (p: ProductInput) => ({
@@ -121,7 +136,7 @@ const relationWrites = (db: Db, productId: string, p: ProductInput) => [
 async function createProduct(db: Db, input: ProductInput) {
   await assertCategoriesExist(db, input.categoryIds)
   const id = crypto.randomUUID()
-  const slug = await freeSlug(db, products, input.name, 'producto')
+  const slug = await chooseSlug(db, input)
   await db.batch([
     db.insert(products).values({ ...productValues(input), id, slug }),
     ...relationWrites(db, id, input),
@@ -160,15 +175,22 @@ export const adminProductsRoute = new Hono<AdminEnv>()
     const input = await parseBody(ProductInputSchema, c.req)
     return c.json(await createProduct(drizzle(c.env.DB), input), 201)
   })
-  // Como en las categorías, el slug no cambia al renombrar.
+  // Como en las categorías, el slug no cambia al renombrar (solo cambia si el formulario manda uno distinto).
   .put('/:id', async (c) => {
     const input = await parseBody(ProductInputSchema, c.req)
     const db = drizzle(c.env.DB)
     const id = c.req.param('id')
     const before = await getProduct(db, id)
     await assertCategoriesExist(db, input.categoryIds)
+    const slug =
+      input.slug && input.slug !== before.slug
+        ? await chooseSlug(db, input, id)
+        : undefined
     await db.batch([
-      db.update(products).set(productValues(input)).where(eq(products.id, id)),
+      db
+        .update(products)
+        .set({ ...productValues(input), ...(slug && { slug }) })
+        .where(eq(products.id, id)),
       ...relationWrites(db, id, input),
     ])
     // Las fotos que se sacaron del producto se borran de R2.
@@ -200,6 +222,7 @@ export const adminProductsRoute = new Hono<AdminEnv>()
     const copy = await createProduct(db, {
       ...original,
       name: `${original.name} (copia)`,
+      slug: undefined, // la copia recibe su propio link
       isVisible: false,
     })
     return c.json(copy, 201)

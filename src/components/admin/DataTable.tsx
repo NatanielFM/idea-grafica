@@ -5,7 +5,6 @@ import {
   closestCenter,
   useSensor,
   useSensors,
-  type Announcements,
   type DragEndEvent,
 } from '@dnd-kit/core'
 import {
@@ -19,6 +18,7 @@ import { CSS } from '@dnd-kit/utilities'
 import type { ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { GripIcon } from './admin-icons'
+import { dndAccessibility } from './dnd'
 
 export type Column<T> = {
   key: string
@@ -40,20 +40,6 @@ type DataTableProps<T> = {
   onReorder?: (ids: string[]) => void
   /** Nombre de la fila para el asa de arrastre: "Tarjetas personales". */
   rowLabel?: (row: T) => string
-}
-
-const spanish: Announcements = {
-  onDragStart: ({ active }) => `Levantaste ${active.data.current?.label}.`,
-  onDragOver: ({ active, over }) =>
-    over
-      ? `${active.data.current?.label} está sobre ${over.data.current?.label}.`
-      : undefined,
-  onDragEnd: ({ active, over }) =>
-    over
-      ? `Soltaste ${active.data.current?.label} en el lugar de ${over.data.current?.label}.`
-      : `Soltaste ${active.data.current?.label} sin moverla.`,
-  onDragCancel: ({ active }) =>
-    `Cancelaste: ${active.data.current?.label} no se movió.`,
 }
 
 const cellClass = (full?: boolean) =>
@@ -160,13 +146,7 @@ export default function DataTable<T>({
         sensors={sensors}
         collisionDetection={closestCenter}
         onDragEnd={handleDragEnd}
-        accessibility={{
-          announcements: spanish,
-          screenReaderInstructions: {
-            draggable:
-              'Para mover, apretá Espacio, usá las flechas arriba y abajo y soltá con Espacio. Escape cancela.',
-          },
-        }}
+        accessibility={dndAccessibility}
       >
         <table className="w-full text-left max-md:block">
           <caption className="sr-only">{caption}</caption>
