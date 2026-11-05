@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, expectAccessible, test } from './fixtures.ts'
 
 // Estructura del panel con la identidad simulada de Access (access.dev en wrangler.jsonc: admin@dev.local).
 
@@ -60,4 +60,16 @@ test('menú lateral en escritorio, barra inferior en celular', async ({
     () => document.documentElement.scrollWidth - window.innerWidth,
   )
   expect(overflow).toBeLessThanOrEqual(0)
+})
+
+test('si una parte del panel no baja (se publicó otra versión), pide recargar en vez del error técnico', async ({
+  page,
+}) => {
+  await page.route(/ProductsPage/, (route) => route.abort())
+  await page.goto('/admin/productos')
+  await expect(page.getByRole('alert')).toContainText(
+    'No pudimos abrir el panel',
+  )
+  await expect(page.getByRole('button', { name: 'Recargar' })).toBeVisible()
+  await expectAccessible(page)
 })

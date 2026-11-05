@@ -1,4 +1,4 @@
-import { expect, test, type APIResponse } from '@playwright/test'
+import { expect, test, type APIResponse } from './fixtures.ts'
 
 // Seguridad del panel contra la versión publicada y sin identidad: Cloudflare Access tiene que mandar al login
 // (o el Worker responder 401) en /admin y en cada ruta de /api/admin. En local no aplica: access.dev simula una

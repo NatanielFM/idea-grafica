@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures.ts'
 import catalog from '../../src/data/catalog.json' with { type: 'json' }
 
 // No verifica nada: deja capturas a 360, 768 y 1280 px en test-results/screens para mirarlas a ojo.

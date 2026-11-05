@@ -5,6 +5,10 @@ import { RouterProvider, createBrowserRouter, redirect } from 'react-router'
 import './index.css'
 import Layout from './components/layout/Layout'
 import QueryBoundary from './components/states/QueryBoundary'
+import {
+  PanelRouteError,
+  StoreRouteError,
+} from './components/states/RouteError'
 import { queryClient } from './lib/queries'
 import CategoryPage from './pages/CategoryPage'
 import HomePage from './pages/HomePage'
@@ -26,6 +30,7 @@ const adminPage =
 const router = createBrowserRouter([
   {
     // Si fallan los settings (header, footer, WhatsApp) no hay con qué armar la página: error a pantalla completa.
+    errorElement: <StoreRouteError />,
     element: (
       <QueryBoundary fallback={null} fullPage>
         <Layout />
@@ -41,6 +46,7 @@ const router = createBrowserRouter([
   {
     // El panel: cada pantalla es su propio chunk y se descarga recién al entrar (la tienda no baja nada de esto).
     path: '/admin',
+    errorElement: <PanelRouteError />,
     lazy: adminPage(() => import('./components/admin/AdminLayout')),
     children: [
       { index: true, loader: () => redirect('/admin/productos') },

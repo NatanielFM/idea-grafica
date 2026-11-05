@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from '@playwright/test'
+import { expect, test, type Browser, type Page } from './fixtures.ts'
 import { sameOrigin } from './same-origin.ts'
 
 // Recorrido completo de la dueña: crea la categoría "Día de la Madre", un producto con 2 fotos en ella, lo edita,

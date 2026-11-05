@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures.ts'
 import catalog from '../../src/data/catalog.json' with { type: 'json' }
 
 // Los datos salen del mismo JSON que usa la app: si la dueña cambia nombres, los tests siguen andando.

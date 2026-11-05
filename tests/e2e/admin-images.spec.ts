@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures.ts'
 
 // Fotos del panel en un navegador real, contra `npm run dev`: R2 simulado e identidad de Access simulada
 // (access.dev en wrangler.jsonc). No depende del ancho de pantalla: corre solo en escritorio.

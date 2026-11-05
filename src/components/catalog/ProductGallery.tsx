@@ -63,9 +63,12 @@ export default function ProductGallery({ images }: { images: Image[] }) {
                 i === index ? 'border-tinta' : 'border-transparent opacity-70',
               )}
             >
+              {/* Se ve a 64 px: la miniatura de 600 px y no la foto grande, que ya baja el carrusel. */}
               <img
-                src={image.url}
+                src={image.thumbUrl || image.url}
                 alt=""
+                width={64}
+                height={64}
                 className="size-full object-cover"
                 loading="lazy"
               />

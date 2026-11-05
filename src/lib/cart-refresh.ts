@@ -1,5 +1,5 @@
 import type { Product } from '../shared/catalog-schema'
-import type { CartItem } from './cart-item'
+import { cartImageUrl, type CartItem } from './cart-item'
 
 /**
  * Pone al día los ítems del carrito con los datos actuales del catálogo.
@@ -26,7 +26,7 @@ export function applyFreshProducts(
         priceFrom: product.priceFrom,
         minQuantity: product.minQuantity,
         quantity: Math.max(product.minQuantity, item.quantity),
-        imageUrl: product.images[0]?.url ?? null,
+        imageUrl: cartImageUrl(product),
       })
   }
   return { items: kept, removed }

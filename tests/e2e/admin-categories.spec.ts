@@ -1,9 +1,4 @@
-import {
-  expect,
-  test,
-  type APIRequestContext,
-  type Page,
-} from '@playwright/test'
+import { expect, test, type APIRequestContext, type Page } from './fixtures.ts'
 import { sameOrigin } from './same-origin.ts'
 
 // Categorías del panel contra `npm run dev` (D1 y Access simulados). Cada test crea lo suyo por la API y lo borra

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { devices, expect, test, type Page } from '@playwright/test'
+import { devices, expect, test, type Page } from './fixtures.ts'
 import catalog from '../../src/data/catalog.json' with { type: 'json' }
 
 const PHONE = '5493765497890'

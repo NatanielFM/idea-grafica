@@ -1,4 +1,4 @@
-import { test, type Page } from '@playwright/test'
+import { test, type Page } from './fixtures.ts'
 
 // No verifica nada: deja capturas del panel a 360, 768 y 1280 px en test-results/admin-screens para mirarlas a ojo.
 // Solo lee (no cambia datos), por eso corre en los proyectos de siempre y no en "admin".

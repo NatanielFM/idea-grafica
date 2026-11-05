@@ -32,8 +32,12 @@ export const toCartItem = (
   priceFrom: product.priceFrom,
   minQuantity: product.minQuantity,
   quantity: Math.max(product.minQuantity, quantity),
-  imageUrl: product.images[0]?.url ?? null,
+  imageUrl: cartImageUrl(product),
 })
+
+// La foto del carrito se ve a 64 px: alcanza la miniatura de 600 px (las fotos viejas pueden no tenerla).
+export const cartImageUrl = ({ images: [first] }: Product) =>
+  first ? (first.thumbUrl ?? first.url) : null
 
 export const lineTotal = (item: CartItem): number | null =>
   item.unitPrice === null ? null : item.unitPrice * item.quantity

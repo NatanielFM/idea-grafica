@@ -1,9 +1,4 @@
-import {
-  expect,
-  test,
-  type APIRequestContext,
-  type Page,
-} from '@playwright/test'
+import { expect, test, type APIRequestContext, type Page } from './fixtures.ts'
 import { sameOrigin } from './same-origin.ts'
 
 // Productos del panel contra `npm run dev` (D1, R2 y Access simulados). Todo lo que se crea lleva el prefijo "E2E "

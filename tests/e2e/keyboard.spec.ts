@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures.ts'
+import catalog from '../../src/data/catalog.json' with { type: 'json' }
 
 // Recorrido solo con teclado: orden del foco, aro visible, nada tapado por lo fijo y Escape cierra buscador y carrito.
 
@@ -123,4 +124,60 @@ test('el carrito se abre con Enter, Escape lo cierra y el foco vuelve al botón'
   await page.keyboard.press('Escape')
   await expect(drawer).toBeHidden()
   await expect(cartButton).toBeFocused()
+})
+
+// Tab (o Shift+Tab) hasta que el foco quede en lo que buscamos: no depende de cuántos links hay antes.
+async function tabTo(page: Page, name: RegExp, back = false, max = 150) {
+  for (let i = 0; i < max; i++) {
+    await page.keyboard.press(back ? 'Shift+Tab' : 'Tab')
+    const label = await page.evaluate(() => {
+      const el = document.activeElement as HTMLInputElement | null
+      return (
+        el?.getAttribute('aria-label') ??
+        el?.labels?.[0]?.textContent ??
+        el?.textContent ??
+        ''
+      ).trim()
+    })
+    if (name.test(label)) return
+  }
+  throw new Error(`Con ${max} Tab no se llegó a ${name}`)
+}
+
+test('un pedido completo solo con teclado: producto, agregar, carrito, nombre y confirmar', async ({
+  page,
+  context,
+}) => {
+  const featured = catalog.products.find((p) => p.isVisible && p.isFeatured)!
+  // WhatsApp no se abre de verdad: alcanza con ver a dónde iba.
+  await context.route('https://wa.me/**', (route) =>
+    route.fulfill({ body: 'ok' }),
+  )
+  await open(page)
+
+  await tabTo(page, new RegExp(`^${featured.name}$`))
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(`/producto/${featured.slug}`)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    featured.name,
+  )
+
+  await tabTo(page, /^Agregar al carrito$/)
+  await page.keyboard.press('Enter')
+  // El carrito está arriba, en el header: se vuelve con Shift+Tab (o se llega antes al "Ver carrito" del aviso).
+  await tabTo(page, /^Ver carrito/, true)
+  await page.keyboard.press('Enter')
+  const drawer = page.getByRole('dialog', { name: 'Tu pedido' })
+  await expect(drawer).toContainText(featured.name)
+
+  await tabTo(page, /^Tu nombre/)
+  await page.keyboard.type('Ana')
+  await tabTo(page, /^Confirmar pedido por WhatsApp$/)
+  const [whatsapp] = await Promise.all([
+    context.waitForEvent('page'),
+    page.keyboard.press('Enter'),
+  ])
+  expect(whatsapp.url()).toMatch(/^https:\/\/wa\.me\/\d+\?text=/)
+  expect(decodeURIComponent(whatsapp.url())).toContain('Ana')
+  expect(decodeURIComponent(whatsapp.url())).toContain(featured.name)
 })

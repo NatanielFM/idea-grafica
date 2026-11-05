@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures.ts'
 import catalog from '../../src/data/catalog.json' with { type: 'json' }
 
 // La tienda lee de la API. Estos tests rompen la API a propósito (page.route) para comprobar los estados de error.

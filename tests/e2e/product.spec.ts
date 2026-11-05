@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures.ts'
 import catalog from '../../src/data/catalog.json' with { type: 'json' }
 
 const { categories, products } = catalog

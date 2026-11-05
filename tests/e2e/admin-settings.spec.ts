@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures.ts'
 
 // Configuración del panel. Cambia los settings reales de la base de pruebas y los deja como estaban.
 test.describe.configure({ mode: 'serial' })

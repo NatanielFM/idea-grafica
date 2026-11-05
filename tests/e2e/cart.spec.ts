@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures.ts'
 import catalog from '../../src/data/catalog.json' with { type: 'json' }
 
 const visible = catalog.products.filter((p) => p.isVisible)

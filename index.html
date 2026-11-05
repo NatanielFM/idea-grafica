@@ -14,6 +14,15 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#FBF7EF" />
+    <!-- Solo la fuente del título del hero (Kaushan Script): sin esto se descubre recién al leer el CSS y el
+         título salta al cambiar de letra. Las demás llegan con font-display: swap (@fontsource). -->
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/kaushan-script/files/kaushan-script-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <!-- El Worker (worker/routes/seo.ts) reemplaza el título y agrega descripción, Open Graph y JSON-LD. -->
     <title>Idea Gráfica</title>
   </head>
