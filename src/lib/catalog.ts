@@ -5,6 +5,7 @@ import {
   type Product,
   type Settings,
 } from '../shared/catalog-schema'
+import { normalize } from '../shared/search-text'
 
 // Única puerta de acceso a los datos del catálogo. En la fase 3 solo cambia de dónde salen (D1 vía /api),
 // la firma de las funciones queda igual.
@@ -17,13 +18,6 @@ export type ProductFilters = {
 
 const bySortOrder = <T extends { sortOrder: number }>(a: T, b: T) =>
   a.sortOrder - b.sortOrder
-
-// Minúsculas y sin tildes: "TARJETÓN" -> "tarjeton".
-const normalize = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
 
 // shortcut: "stemming" casero (saca la s del plural y la vocal final) para que "tarjeta" encuentre "tarjetón";
 // si la búsqueda trae falsos positivos, pasar a búsqueda full-text en D1 (fase 3).

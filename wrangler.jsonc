@@ -34,7 +34,18 @@
    * Note: Use secrets to store sensitive data.
    * https://developers.cloudflare.com/workers/configuration/secrets/
    */
-  "vars": { "SITE_URL": "https://idea-grafica.medinanataniel7.workers.dev" },
+  "vars": {
+    "SITE_URL": "https://idea-grafica.medinanataniel7.workers.dev",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "idea-grafica-db",
+      "database_id": "653a28c7-3a14-4922-9dbf-3decc9a2c7ea",
+      // Las genera drizzle-kit (npm run db:generate) y las aplica wrangler.
+      "migrations_dir": "worker/db/migrations",
+    },
+  ],
   /**
    * Service Bindings (communicate between multiple Workers)
    * https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings
