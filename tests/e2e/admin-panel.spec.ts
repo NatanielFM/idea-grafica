@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test'
+
+// Estructura del panel con la identidad simulada de Access (access.dev en wrangler.jsonc: admin@dev.local).
+
+test('la tienda no descarga nada del panel', async ({ page }) => {
+  const files: string[] = []
+  page.on('response', (r) => files.push(r.url()))
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  expect(files.filter((url) => /admin|dnd-kit/i.test(url))).toEqual([])
+})
+
+test('entrar a /admin lleva a Productos y muestra el email de la sesión', async ({
+  page,
+}) => {
+  await page.goto('/admin')
+  await expect(page).toHaveURL(/\/admin\/productos$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Productos')
+  await expect(page.getByTestId('admin-email')).toHaveText('admin@dev.local')
+})
+
+test('el menú tiene las cinco opciones y Salir va al logout de Access', async ({
+  page,
+}) => {
+  await page.goto('/admin/productos')
+  const nav = page.getByRole('navigation', { name: 'Panel' })
+  for (const name of ['Productos', 'Categorías', 'Configuración'])
+    await expect(nav.getByRole('link', { name })).toBeVisible()
+  await expect(
+    nav.getByRole('link', { name: /Ver la tienda/ }),
+  ).toHaveAttribute('href', '/')
+  await expect(nav.getByRole('link', { name: 'Salir' })).toHaveAttribute(
+    'href',
+    '/cdn-cgi/access/logout',
+  )
+
+  await nav.getByRole('link', { name: 'Categorías' }).click()
+  await expect(page).toHaveURL(/\/admin\/categorias$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Categorías')
+})
+
+test('menú lateral en escritorio, barra inferior en celular', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/admin/productos')
+  const box = await page
+    .getByRole('navigation', { name: 'Panel' })
+    .boundingBox()
+  const viewport = page.viewportSize()!
+  if (testInfo.project.name === 'escritorio') {
+    expect(box!.x).toBe(0)
+    expect(box!.width).toBe(240)
+  } else if (testInfo.project.name === 'celular') {
+    expect(box!.y + box!.height).toBe(viewport.height)
+    expect(box!.width).toBe(viewport.width)
+    expect(box!.height).toBeGreaterThanOrEqual(44)
+  }
+  // Nada se sale de la pantalla en ningún ancho.
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  )
+  expect(overflow).toBeLessThanOrEqual(0)
+})

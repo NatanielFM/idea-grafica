@@ -13,6 +13,13 @@ export class ApiRequestError extends Error {
 
 type Params = Record<string, string | number | undefined>
 
+// Las respuestas públicas se guardan 60 s en el navegador (Cache-Control). Después de editar desde el panel,
+// la tienda tiene que mostrar el cambio ya: desde ese momento los pedidos saltean ese caché.
+let catalogChanged = false
+export const markCatalogChanged = () => {
+  catalogChanged = true
+}
+
 export async function apiGet<T extends z.ZodType>(
   path: string,
   schema: T,
@@ -25,6 +32,7 @@ export async function apiGet<T extends z.ZodType>(
 
   const res = await fetch(`/api${path}${qs}`, {
     headers: { Accept: 'application/json' },
+    cache: catalogChanged ? 'reload' : 'default',
   })
   if (!res.ok)
     throw new ApiRequestError(

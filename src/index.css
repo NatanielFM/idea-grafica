@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+/* El panel (/admin) arma su propio CSS en components/admin/admin.css: sus clases no viajan a los visitantes */
+@source not './pages/admin';
+@source not './components/admin';
+
 /* Fuentes autoalojadas (@fontsource): solo subconjunto latin y los pesos que usa DESIGN.md */
 @import '@fontsource/kaushan-script/latin-400.css';
 @import '@fontsource/caveat/latin-600.css';

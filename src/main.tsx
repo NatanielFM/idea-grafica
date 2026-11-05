@@ -1,7 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { StrictMode, lazy } from 'react'
+import { StrictMode, lazy, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
-import { RouterProvider, createBrowserRouter } from 'react-router'
+import { RouterProvider, createBrowserRouter, redirect } from 'react-router'
 import './index.css'
 import Layout from './components/layout/Layout'
 import QueryBoundary from './components/states/QueryBoundary'
@@ -15,6 +15,12 @@ import ProductPage from './pages/ProductPage'
 const StyleGuidePage = import.meta.env.DEV
   ? lazy(() => import('./pages/StyleGuidePage'))
   : null
+
+// Ruta con carga diferida: el módulo se importa recién al navegar y su export por defecto es la pantalla.
+const adminPage =
+  (load: () => Promise<{ default: ComponentType }>) => async () => ({
+    Component: (await load()).default,
+  })
 
 // Router "de datos" (createBrowserRouter): hace falta para <ScrollRestoration /> en el Layout.
 const router = createBrowserRouter([
@@ -30,6 +36,30 @@ const router = createBrowserRouter([
       { path: 'categoria/:slug', element: <CategoryPage /> },
       { path: 'producto/:slug', element: <ProductPage /> },
       { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+  {
+    // El panel: cada pantalla es su propio chunk y se descarga recién al entrar (la tienda no baja nada de esto).
+    path: '/admin',
+    lazy: adminPage(() => import('./components/admin/AdminLayout')),
+    children: [
+      { index: true, loader: () => redirect('/admin/productos') },
+      {
+        path: 'productos',
+        lazy: adminPage(() => import('./pages/admin/ProductsPage')),
+      },
+      {
+        path: 'categorias',
+        lazy: adminPage(() => import('./pages/admin/CategoriesPage')),
+      },
+      {
+        path: 'configuracion',
+        lazy: adminPage(() => import('./pages/admin/SettingsPage')),
+      },
+      {
+        path: '*',
+        lazy: adminPage(() => import('./pages/admin/AdminNotFoundPage')),
+      },
     ],
   },
   ...(StyleGuidePage

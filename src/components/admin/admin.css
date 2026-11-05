@@ -1,0 +1,18 @@
+/*
+ * Estilos del panel. Es una hoja aparte, cargada solo con el chunk del panel: así el CSS de la tienda no crece.
+ * Tailwind se arma de nuevo acá solo con las clases de components/admin y pages/admin (index.css las excluye).
+ */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import '../../styles/theme.css';
+@source './';
+@source '../../pages/admin';
+
+/*
+ * Versión sobria de DESIGN.md: los botones y links reutilizan los de la tienda, pero sin sombra sello ni
+ * movimiento al pasar el mouse. Va fuera de las capas para ganarle a las utilidades; el foco no se toca.
+ */
+[data-admin] :is(button, a):is(:hover, :active):not(:focus-visible) {
+  box-shadow: none;
+  translate: none;
+}
