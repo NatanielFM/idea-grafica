@@ -12,7 +12,8 @@ jobs:
     timeout-minutes: 20
     env:
       VITE_SITE_URL: https://ejemplo.workers.dev
-      VITE_WHATSAPP_NUMBER: '5493760000000'
+      # El respaldo de WhatsApp (pantalla de error) es el mismo número de settings: tests/e2e/api.spec.ts lo comprueba.
+      VITE_WHATSAPP_NUMBER: '5493765497890'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

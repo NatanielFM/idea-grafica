@@ -10,8 +10,10 @@ const priced = visible.find((p) => p.price !== null && !p.priceFrom)!
 const from = visible.find((p) => p.price !== null && p.priceFrom)!
 const unpriced = visible.find((p) => p.price === null)!
 
-// La URL pública sale del .env (la misma que lee la app); nunca se escribe a mano.
+// La URL pública es la misma que lee la app; nunca se escribe a mano. Como Vite, la variable de entorno
+// (la del CI) gana sobre el .env.
 const siteUrl = (() => {
+  if (process.env.VITE_SITE_URL) return process.env.VITE_SITE_URL
   for (const file of ['.env', '.env.example']) {
     try {
       const match = /^VITE_SITE_URL=(.+)$/m.exec(readFileSync(file, 'utf8'))
