@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { ApiError, errorHandler } from './middleware/errors'
+import { adminRoute } from './routes/admin'
 import { categoriesRoute } from './routes/categories'
 import { health } from './routes/health'
 import { productsRoute } from './routes/products'
@@ -10,6 +11,7 @@ const app = new Hono<{ Bindings: Env }>()
   .route('/api/settings', settingsRoute)
   .route('/api/categories', categoriesRoute)
   .route('/api/products', productsRoute)
+  .route('/api/admin', adminRoute)
   .all('/api/*', () => {
     throw new ApiError(404, 'not_found', 'No existe esa ruta de la API')
   })
