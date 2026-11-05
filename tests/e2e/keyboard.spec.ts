@@ -2,10 +2,12 @@ import { expect, test, type Page } from '@playwright/test'
 
 // Recorrido solo con teclado: orden del foco, aro visible, nada tapado por lo fijo y Escape cierra buscador y carrito.
 
-// Con Tab antes de que React dibuje la página, el foco cae en el body: esperamos el h1.
+// Con Tab antes de que React dibuje la página, el foco cae en el body: esperamos el h1 y la primera tarjeta
+// (el hero sale antes que los productos, que llegan por la API).
 const open = async (page: Page) => {
   await page.goto('/')
   await page.getByRole('heading', { level: 1 }).waitFor()
+  await page.getByRole('article').first().waitFor()
 }
 
 const focusedName = (page: Page) =>
