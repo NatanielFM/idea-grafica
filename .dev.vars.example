@@ -1,0 +1,13 @@
+# Copiá este archivo a .dev.vars (nunca se sube a git): wrangler dev y `npm run dev` lo leen y pisan lo de wrangler.jsonc.
+# Hoy no hay secretos reales: todo esto es configuración pública y ya está en la sección "vars" de wrangler.jsonc.
+# Si algún día hay un secreto, va acá en local y con `npx wrangler secret put NOMBRE` en producción.
+
+# URL pública del sitio (sitemap, Open Graph, links canónicos).
+SITE_URL=http://localhost:5173
+
+# Cloudflare Access (panel). En local no se usa: wrangler.jsonc simula la identidad con "access.dev".
+TEAM_DOMAIN=https://tu-equipo.cloudflareaccess.com
+ACCESS_AUD=
+
+# Token de Cloudflare Web Analytics. Vacío = sin medición (lo normal en local).
+CF_ANALYTICS_TOKEN=

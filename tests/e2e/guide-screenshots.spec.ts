@@ -21,16 +21,26 @@ test('capturas de la guía', async ({ page }, info) => {
   await snap(page, '2-productos')
 
   await page.goto('/admin/productos/nuevo')
-  await page.getByLabel('Nombre', { exact: true }).fill('Tarjetas de cumpleaños')
-  await page.getByLabel('Descripción corta').fill('Tarjetas personalizadas con tu diseño.')
+  await page
+    .getByLabel('Nombre', { exact: true })
+    .fill('Tarjetas de cumpleaños')
+  await page
+    .getByLabel('Descripción corta')
+    .fill('Tarjetas personalizadas con tu diseño.')
   await page.getByLabel('Precio en pesos').fill('15000')
   await page
     .getByLabel('Elegir fotos del producto')
     .setInputFiles('public/og-default.png')
   await page.getByLabel('Texto alternativo').first().waitFor()
-  await page.getByLabel('Texto alternativo').first().fill('Tarjetas de cumpleaños impresas')
+  await page
+    .getByLabel('Texto alternativo')
+    .first()
+    .fill('Tarjetas de cumpleaños impresas')
   await page.getByLabel('Nombre', { exact: true }).scrollIntoViewIfNeeded()
-  await page.screenshot({ path: 'docs/img/guia/3-producto-nuevo.png', fullPage: true })
+  await page.screenshot({
+    path: 'docs/img/guia/3-producto-nuevo.png',
+    fullPage: true,
+  })
 
   await page.goto('/admin/categorias')
   await page.getByRole('table').waitFor()

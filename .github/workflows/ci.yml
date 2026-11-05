@@ -1,0 +1,35 @@
+name: CI
+
+# Corre en cada pull request (y en cada push a main): lint, tipos, tests unitarios, build y tests e2e.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_SITE_URL: https://ejemplo.workers.dev
+      VITE_WHATSAPP_NUMBER: '5493760000000'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      # Chromium + sus dependencias del sistema. El e2e levanta `npm run dev` con una D1 y un R2 simulados.
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: test-results
+          retention-days: 7
