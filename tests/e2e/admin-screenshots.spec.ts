@@ -51,6 +51,6 @@ test('capturas del formulario de producto', async ({ page }, info) => {
 
 test('captura de configuración', async ({ page }, info) => {
   await page.goto('/admin/configuracion')
-  await page.getByRole('heading', { level: 1 }).waitFor()
+  await page.getByLabel('Número de WhatsApp').waitFor()
   await snap(page, info.project.name, 'configuracion')
 })

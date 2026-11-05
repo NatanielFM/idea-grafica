@@ -153,12 +153,22 @@ function ProductForm({ product }: { product: AdminProduct | null }) {
       { shouldDirty: true, shouldValidate: true },
     )
 
-  const submit = form.handleSubmit((values) => {
-    const input = formToInput(values)
-    // Un producto nuevo con el link automático deja que el servidor elija uno libre (agrega -2 si ya existe).
-    if (!product && !slugTouched) delete input.slug
-    save.mutate(input)
-  })
+  const submit = form.handleSubmit(
+    (values) => {
+      const input = formToInput(values)
+      // Un producto nuevo con el link automático deja que el servidor elija uno libre (agrega -2 si ya existe).
+      if (!product && !slugTouched) delete input.slug
+      save.mutate(input)
+    },
+    // En un formulario largo el error puede quedar fuera de pantalla: se avisa y se lleva el foco al primero.
+    (invalid) => {
+      notices.error('Hay campos para revisar: están marcados en rojo.')
+      if (Array.isArray(invalid.images)) {
+        const at = invalid.images.findIndex((e) => e?.alt)
+        if (at >= 0) document.getElementById(`alt-${at}`)?.focus()
+      }
+    },
+  )
 
   const priceNumber = /^\d+$/.test(price) ? Number(price) : null
 
@@ -396,7 +406,7 @@ function ProductForm({ product }: { product: AdminProduct | null }) {
                 ))}
                 <Button
                   variant="contorno"
-                  className="min-h-10 px-4 py-2 text-small"
+                  className="px-4 py-2 text-small"
                   icon={<PlusIcon />}
                   onClick={() => setNewCategoryOpen(true)}
                 >
@@ -487,7 +497,7 @@ function ProductForm({ product }: { product: AdminProduct | null }) {
           </Section>
 
           {/* Fijo abajo: en celular queda justo arriba de la barra del menú */}
-          <div className="sticky bottom-16 z-10 -mx-4 flex gap-3 border-t border-borde bg-papel px-4 py-3 md:bottom-0 md:mx-0 md:rounded-card md:border">
+          <div className="sticky bottom-12 z-10 -mx-4 flex gap-3 border-t border-borde bg-papel px-4 py-3 md:bottom-0 md:mx-0 md:rounded-card md:border">
             <Button
               type="submit"
               className="flex-1 md:flex-none"

@@ -21,7 +21,7 @@ export default function Toaster() {
     <div
       role="status"
       data-testid="admin-notice"
-      className="pointer-events-none fixed inset-x-0 bottom-20 z-40 flex justify-center px-4 md:bottom-6 md:justify-end"
+      className="pointer-events-none fixed inset-x-0 bottom-28 z-40 flex justify-center px-4 md:bottom-6 md:justify-end"
     >
       {notice?.kind === 'ok' && (
         <p className="pointer-events-auto flex max-w-full items-center gap-3 rounded-pill bg-tinta py-3 pr-5 pl-4 text-small font-bold text-blanco">
@@ -30,7 +30,10 @@ export default function Toaster() {
         </p>
       )}
       {notice?.kind === 'error' && (
-        <div className="pointer-events-auto flex max-w-lg items-start gap-3 rounded-card border-[1.5px] border-error bg-error-suave py-3 pr-2 pl-4 text-small font-bold text-error">
+        <div
+          role="alert"
+          className="pointer-events-auto flex max-w-lg items-start gap-3 rounded-card border-[1.5px] border-error bg-error-suave py-3 pr-2 pl-4 text-small font-bold text-error"
+        >
           <AlertIcon className="mt-0.5 size-5 shrink-0" />
           <p className="min-w-0 flex-1 py-1">{notice.text}</p>
           <button

@@ -75,6 +75,7 @@ function Row<T>({
   } = useSortable({ id, data: { label }, disabled: !sortable })
   return (
     <tr
+      role="row"
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
@@ -84,7 +85,10 @@ function Row<T>({
       )}
     >
       {sortable && (
-        <td className="w-12 px-2 max-md:absolute max-md:top-1 max-md:right-1 max-md:w-auto max-md:p-0">
+        <td
+          role="cell"
+          className="w-12 px-2 max-md:absolute max-md:top-1 max-md:right-1 max-md:w-auto max-md:p-0"
+        >
           <button
             type="button"
             ref={setActivatorNodeRef}
@@ -99,6 +103,7 @@ function Row<T>({
       )}
       {columns.map((c) => (
         <td
+          role="cell"
           key={c.key}
           data-label={c.header}
           className={cn(cellClass(c.full), c.className)}
@@ -148,10 +153,10 @@ export default function DataTable<T>({
         onDragEnd={handleDragEnd}
         accessibility={dndAccessibility}
       >
-        <table className="w-full text-left max-md:block">
+        <table role="table" className="w-full text-left max-md:block">
           <caption className="sr-only">{caption}</caption>
-          <thead className="max-md:sr-only">
-            <tr className="border-b border-borde">
+          <thead role="rowgroup" className="max-md:sr-only">
+            <tr role="row" className="border-b border-borde">
               {sortable && (
                 <th scope="col" className="w-12 px-2">
                   <span className="sr-only">Orden</span>
@@ -172,7 +177,7 @@ export default function DataTable<T>({
             </tr>
           </thead>
           <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-            <tbody className="max-md:block">
+            <tbody role="rowgroup" className="max-md:block">
               {rows.map((row) => (
                 <Row
                   key={getKey(row)}

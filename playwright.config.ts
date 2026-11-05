@@ -12,11 +12,38 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   use: { baseURL, trace: 'retain-on-failure' },
   projects: [
+    // Los tests que escriben datos desde el panel corren primero, de a uno y en escritorio (cada proyecto espera al
+    // anterior): los demás proyectos leen el mismo catálogo y no deben verlo cambiar a mitad de camino.
     {
-      // Los tests que escriben datos desde el panel corren primero y solos, en escritorio: los demás proyectos
-      // leen el mismo catálogo y no deben verlo cambiar a mitad de camino (dependencies los hace esperar).
       name: 'admin',
-      testMatch: /admin-(categories|products|flow).spec.ts/,
+      testMatch: /admin-categories.spec.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 800 },
+      },
+    },
+    {
+      name: 'admin-productos',
+      testMatch: /admin-products.spec.ts/,
+      dependencies: ['admin'],
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 800 },
+      },
+    },
+    {
+      name: 'admin-flujo',
+      testMatch: /admin-flow.spec.ts/,
+      dependencies: ['admin-productos'],
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 800 },
+      },
+    },
+    {
+      name: 'admin-config',
+      testMatch: /admin-settings.spec.ts/,
+      dependencies: ['admin-flujo'],
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 800 },
@@ -24,8 +51,8 @@ export default defineConfig({
     },
     {
       name: 'celular',
-      dependencies: ['admin'],
-      testIgnore: /admin-(categories|products|flow).spec.ts/,
+      dependencies: ['admin-config'],
+      testIgnore: /admin-(categories|products|flow|settings).spec.ts/,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 360, height: 780 },
@@ -34,8 +61,8 @@ export default defineConfig({
     },
     {
       name: 'tablet',
-      dependencies: ['admin'],
-      testIgnore: /admin-(categories|products|flow).spec.ts/,
+      dependencies: ['admin-config'],
+      testIgnore: /admin-(categories|products|flow|settings).spec.ts/,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 768, height: 1024 },
@@ -44,8 +71,8 @@ export default defineConfig({
     },
     {
       name: 'escritorio',
-      dependencies: ['admin'],
-      testIgnore: /admin-(categories|products|flow).spec.ts/,
+      dependencies: ['admin-config'],
+      testIgnore: /admin-(categories|products|flow|settings).spec.ts/,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 800 },

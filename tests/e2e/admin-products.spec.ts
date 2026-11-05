@@ -51,6 +51,9 @@ test('validación: mensajes claros junto a cada campo y contador de 140', async 
   await page.goto('/admin/productos/nuevo')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.getByText('Poné un nombre para el producto')).toBeVisible()
+  await expect(page.getByTestId('admin-notice')).toContainText(
+    'Hay campos para revisar',
+  )
   await expect(page.getByText('Poné el precio en pesos')).toBeVisible()
   await expect(page.getByLabel('Nombre', { exact: true })).toHaveAttribute(
     'aria-invalid',
