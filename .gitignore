@@ -36,3 +36,6 @@ dist-ssr
 # Playwright (resultados de los tests e2e)
 test-results
 playwright-report
+
+# Seed generado desde src/data/catalog.json (npm run db:seed:local)
+scripts/seed.sql
