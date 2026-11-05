@@ -1,9 +1,8 @@
-import { Suspense, use } from 'react'
-import { Outlet, ScrollRestoration } from 'react-router'
-import { cached } from '../../lib/cached'
-import { getSettings } from '../../lib/catalog'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { useSettings } from '../../lib/use-whatsapp'
 import AddedToast from '../cart/AddedToast'
 import CartDrawer from '../cart/CartDrawer'
+import QueryBoundary from '../states/QueryBoundary'
 import Footer from './Footer'
 import Header from './Header'
 import Marquee from './Marquee'
@@ -11,7 +10,8 @@ import WhatsAppFab from './WhatsAppFab'
 
 // Esqueleto común de las páginas públicas (como un layout de Thymeleaf): cada ruta se dibuja en <Outlet />.
 export default function Layout() {
-  const settings = use(cached('settings', getSettings))
+  const settings = useSettings()
+  const { pathname } = useLocation()
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -23,9 +23,10 @@ export default function Layout() {
       <Marquee messages={settings.marqueeMessages} />
       <Header businessName={settings.businessName} />
       <main id="contenido" className="flex-1">
-        <Suspense fallback={null}>
+        {/* Cada página pone sus esqueletos; esto atrapa lo que no tenga y descarta el error al cambiar de página */}
+        <QueryBoundary fallback={null} resetKey={pathname}>
           <Outlet />
-        </Suspense>
+        </QueryBoundary>
       </main>
       <Footer settings={settings} />
       <WhatsAppFab />

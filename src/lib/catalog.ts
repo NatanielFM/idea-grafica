@@ -1,14 +1,20 @@
-import catalogJson from '../data/catalog.json'
 import {
-  CatalogSchema,
-  type Category,
+  MAX_PAGE_SIZE,
+  MAX_QUERY_LENGTH,
+  ProductListSchema,
+  PublicCategorySchema,
+  type PublicCategory,
+} from '../shared/api-schema'
+import {
+  ProductSchema,
+  SettingsSchema,
   type Product,
   type Settings,
 } from '../shared/catalog-schema'
-import { normalize } from '../shared/search-text'
+import { ApiRequestError, apiGet } from './api'
 
-// Única puerta de acceso a los datos del catálogo. En la fase 3 solo cambia de dónde salen (D1 vía /api),
-// la firma de las funciones queda igual.
+// Única puerta de acceso a los datos del catálogo. Desde la fase 3 salen de la API (D1), no de un JSON local;
+// las firmas son las mismas de antes, así que las pantallas no se enteraron del cambio.
 
 export type ProductFilters = {
   categorySlug?: string
@@ -16,85 +22,61 @@ export type ProductFilters = {
   featured?: boolean
 }
 
-const bySortOrder = <T extends { sortOrder: number }>(a: T, b: T) =>
-  a.sortOrder - b.sortOrder
+export const getSettings = (): Promise<Settings> =>
+  apiGet('/settings', SettingsSchema)
 
-// shortcut: "stemming" casero (saca la s del plural y la vocal final) para que "tarjeta" encuentre "tarjetón";
-// si la búsqueda trae falsos positivos, pasar a búsqueda full-text en D1 (fase 3).
-const stem = (word: string) =>
-  word.length > 3 ? word.replace(/s$/, '').replace(/[aeo]$/, '') : word
+export const getCategories = (): Promise<PublicCategory[]> =>
+  apiGet('/categories', PublicCategorySchema.array())
 
-function matchesSearch(product: Product, search: string): boolean {
-  const haystack = normalize(`${product.name} ${product.shortDescription}`)
-  return normalize(search)
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((word) => haystack.includes(stem(word)))
-}
-
-export function createCatalog(raw: unknown) {
-  const data = CatalogSchema.parse(raw) // si el JSON está mal, falla al cargar y no en medio de una pantalla
-
-  const visibleProducts = data.products
-    .filter((p) => p.isVisible)
-    .map((p) => ({ ...p, images: [...p.images].sort(bySortOrder) }))
-    .sort(bySortOrder)
-
-  const visibleCategories = data.categories
-    .filter(
-      (c) =>
-        c.isVisible &&
-        visibleProducts.some((p) => p.categoryIds.includes(c.id)),
-    )
-    .sort(bySortOrder)
-
-  return {
-    async getSettings(): Promise<Settings> {
-      return data.settings
-    },
-
-    async getCategories(): Promise<Category[]> {
-      return visibleCategories
-    },
-
-    async getProducts({
-      categorySlug,
-      search,
-      featured,
-    }: ProductFilters = {}): Promise<Product[]> {
-      let result = visibleProducts
-      if (categorySlug !== undefined) {
-        const category = visibleCategories.find((c) => c.slug === categorySlug)
-        if (!category) return []
-        result = result.filter((p) => p.categoryIds.includes(category.id))
-      }
-      if (featured) result = result.filter((p) => p.isFeatured)
-      if (search?.trim())
-        result = result.filter((p) => matchesSearch(p, search))
-      return result
-    },
-
-    async getProductBySlug(slug: string): Promise<Product | null> {
-      return visibleProducts.find((p) => p.slug === slug) ?? null
-    },
-
-    // Productos visibles que comparten al menos una categoría, sin el propio producto.
-    async getRelatedProducts(product: Product, limit = 4): Promise<Product[]> {
-      return visibleProducts
-        .filter(
-          (p) =>
-            p.id !== product.id &&
-            p.categoryIds.some((id) => product.categoryIds.includes(id)),
-        )
-        .slice(0, limit)
-    },
+/** Trae todas las páginas (de 100 en 100) para devolver la lista completa, como antes. */
+export async function getProducts({
+  categorySlug,
+  search,
+  featured,
+}: ProductFilters = {}): Promise<Product[]> {
+  const items: Product[] = []
+  for (let page = 1; ; page++) {
+    const body = await apiGet('/products', ProductListSchema, {
+      category: categorySlug,
+      q: search?.trim().slice(0, MAX_QUERY_LENGTH) || undefined,
+      featured: featured ? '1' : undefined,
+      page,
+      limit: MAX_PAGE_SIZE,
+    })
+    items.push(...body.items)
+    if (items.length >= body.total || body.items.length === 0) return items
   }
 }
 
-export const {
-  getSettings,
-  getCategories,
-  getProducts,
-  getProductBySlug,
-  getRelatedProducts,
-} = createCatalog(catalogJson)
+/** null si no existe o está oculto (la API responde 404). */
+export async function getProductBySlug(slug: string): Promise<Product | null> {
+  try {
+    return await apiGet(`/products/${encodeURIComponent(slug)}`, ProductSchema)
+  } catch (error) {
+    if (error instanceof ApiRequestError && error.status === 404) return null
+    throw error
+  }
+}
+
+// Productos visibles que comparten al menos una categoría, sin el propio producto.
+// shortcut: no hay endpoint de relacionados; se piden `limit + 1` por categoría del producto (suelen ser 1 o 2)
+// y se juntan acá. Si hace falta algo más fino (por ejemplo, ordenar por afinidad), pasarlo al Worker.
+export async function getRelatedProducts(
+  product: Product,
+  limit = 4,
+): Promise<Product[]> {
+  const categories = await getCategories()
+  const slugs = categories
+    .filter((c) => product.categoryIds.includes(c.id))
+    .map((c) => c.slug)
+  const lists = await Promise.all(
+    slugs.map((category) =>
+      apiGet('/products', ProductListSchema, { category, limit: limit + 1 }),
+    ),
+  )
+  const unique = new Map(
+    lists.flatMap((l) => l.items).map((p) => [p.id, p] as const),
+  )
+  unique.delete(product.id)
+  return [...unique.values()].slice(0, limit)
+}

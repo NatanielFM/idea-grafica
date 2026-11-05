@@ -5,12 +5,13 @@ import { CategorySchema, ProductSchema, SlugSchema } from './catalog-schema'
 // y el frontend valida lo que vuelve con los demás. Es el equivalente a los DTOs compartidos.
 
 export const MAX_PAGE_SIZE = 100
+// Cada palabra de la búsqueda es un parámetro SQL y D1 admite 100 por consulta.
+export const MAX_QUERY_LENGTH = 80
 
 // Los query params llegan siempre como texto: z.coerce los convierte a número.
 export const ProductsQuerySchema = z.object({
   category: SlugSchema.optional(),
-  // Tope de 80 caracteres: cada palabra es un parámetro SQL y D1 admite 100 por consulta.
-  q: z.string().trim().max(80).optional(),
+  q: z.string().trim().max(MAX_QUERY_LENGTH).optional(),
   featured: z.literal('1').optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(24),

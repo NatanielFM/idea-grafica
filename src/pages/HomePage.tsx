@@ -1,37 +1,90 @@
-import { use } from 'react'
+import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate, useSearchParams } from 'react-router'
 import CategoryChips from '../components/catalog/CategoryChips'
+import CategoryChipsSkeleton from '../components/catalog/CategoryChipsSkeleton'
 import EmptyState from '../components/catalog/EmptyState'
 import ProductGrid from '../components/catalog/ProductGrid'
+import ProductGridSkeleton from '../components/catalog/ProductGridSkeleton'
 import Hero from '../components/home/Hero'
 import HowToOrder from '../components/home/HowToOrder'
 import PageTitle from '../components/layout/PageTitle'
+import QueryBoundary from '../components/states/QueryBoundary'
 import { ButtonLink } from '../components/ui/Button'
 import SectionTitle from '../components/ui/SectionTitle'
-import { cached } from '../lib/cached'
-import { getCategories, getProducts, getSettings } from '../lib/catalog'
+import Skeleton from '../components/ui/Skeleton'
+import { categoriesQuery, productsQuery } from '../lib/queries'
+import { useSettings } from '../lib/use-whatsapp'
 import { buildGeneralInquiryMessage, buildWhatsAppUrl } from '../lib/whatsapp'
+import { SlugSchema } from '../shared/catalog-schema'
 
 const container = 'mx-auto max-w-page px-4 md:px-6 lg:px-8'
 const FEATURED_LIMIT = 4
+const sectionSpacing = '-scroll-mt-14 py-10 lg:py-16'
 
 export default function HomePage() {
-  const settings = use(cached('settings', getSettings))
-  const categories = use(cached('categories', getCategories))
-  const featured = use(
-    cached('featured', () => getProducts({ featured: true })),
-  ).slice(0, FEATURED_LIMIT)
+  const settings = useSettings()
+  return (
+    <>
+      <PageTitle />
+      <Hero settings={settings} />
+      {/* Destacados, "Cómo pedir" y catálogo cargan juntos: si el pedido falla, un solo error y un solo Reintentar */}
+      <QueryBoundary fallback={<HomeSkeleton />}>
+        <HomeContent />
+      </QueryBoundary>
+    </>
+  )
+}
 
-  // El filtro vive en la URL (?cat=...&q=...): se puede compartir el link. Una categoría desconocida u oculta se ignora.
+// Misma estructura que HomeContent, con "Cómo pedir" real (no depende de la API).
+function HomeSkeleton() {
+  return (
+    <>
+      <section className={`${container} mt-4 lg:mt-8`}>
+        <Skeleton className="h-10 w-48" />
+        <div className="mt-6">
+          <ProductGridSkeleton count={FEATURED_LIMIT} />
+        </div>
+      </section>
+      <div className="mt-10 lg:mt-16">
+        <HowToOrder />
+      </div>
+      <section id="catalogo" className={`${container} ${sectionSpacing}`}>
+        <Skeleton className="h-10 w-40" />
+        <div className="mt-7">
+          <CategoryChipsSkeleton />
+        </div>
+        <div className="mt-6">
+          <ProductGridSkeleton />
+        </div>
+      </section>
+    </>
+  )
+}
+
+function HomeContent() {
+  const settings = useSettings()
+
+  // El filtro vive en la URL (?cat=...&q=...): se puede compartir el link.
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const q = params.get('q')?.trim() ?? ''
-  const cat = categories.find((c) => c.slug === params.get('cat'))?.slug
-  const products = use(
-    cached(`catalog:${cat ?? ''}:${q}`, () =>
-      getProducts({ categorySlug: cat, search: q }),
-    ),
+  const requestedCat = SlugSchema.safeParse(params.get('cat')).data
+
+  // Se piden juntos (en paralelo) categorías, productos y destacados. La categoría pedida se usa para filtrar
+  // enseguida; abajo se comprueba que exista y sea visible.
+  const [{ data: categories }, , { data: allFeatured }] = useSuspenseQueries({
+    queries: [
+      categoriesQuery,
+      productsQuery({ categorySlug: requestedCat, search: q }),
+      productsQuery({ featured: true }),
+    ],
+  })
+  // Una categoría desconocida u oculta se ignora. Si es válida, esta consulta ya está en el caché (no pide de nuevo).
+  const cat = categories.find((c) => c.slug === requestedCat)?.slug
+  const { data: products } = useSuspenseQuery(
+    productsQuery({ categorySlug: cat, search: q }),
   )
+  const featured = allFeatured.slice(0, FEATURED_LIMIT)
 
   // Cambiar de chip conserva la búsqueda y no mueve el scroll: los chips ya están dentro del catálogo.
   const selectCategory = (slug: string | undefined) => {
@@ -49,9 +102,6 @@ export default function HomePage() {
 
   return (
     <>
-      <PageTitle />
-      <Hero settings={settings} />
-
       {featured.length > 0 && (
         <section
           aria-labelledby="destacados"
@@ -74,7 +124,7 @@ export default function HomePage() {
       <section
         id="catalogo"
         aria-labelledby="titulo-catalogo"
-        className={`${container} -scroll-mt-14 py-10 lg:py-16`}
+        className={`${container} ${sectionSpacing}`}
       >
         <SectionTitle id="titulo-catalogo">Catálogo</SectionTitle>
         {/* Pegajosos: quedan bajo el header mientras se recorre la grilla */}

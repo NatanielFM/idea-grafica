@@ -20,6 +20,10 @@ const money = (value: number) => formatPrice(value).replace(/\u00a0/g, ' ')
 export const buildGeneralInquiryMessage = (businessName: string) =>
   `Hola ${businessName}, quería hacer una consulta.`
 
+// Para la pantalla de error: no hay settings, así que no lleva el nombre del negocio.
+export const buildCatalogErrorMessage = () =>
+  'Hola! No me carga el catálogo en la web y quería hacer una consulta.'
+
 export function buildProductInquiryMessage(
   product: { name: string },
   productUrl: string,

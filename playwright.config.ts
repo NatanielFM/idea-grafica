@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Los datos llegan por la API (red + Worker + D1): 10 s en vez de 5 para que una máquina cargada no dé falsos fallos.
+  expect: { timeout: 10_000 },
   use: { baseURL, trace: 'retain-on-failure' },
   projects: [
     {

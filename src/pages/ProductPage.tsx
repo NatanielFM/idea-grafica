@@ -1,22 +1,21 @@
-import { use, useEffect, useRef, useState } from 'react'
+import { useQuery, useSuspenseQueries } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Price from '../components/catalog/Price'
 import ProductGallery from '../components/catalog/ProductGallery'
 import ProductGrid from '../components/catalog/ProductGrid'
+import ProductGridSkeleton from '../components/catalog/ProductGridSkeleton'
+import ProductPageSkeleton from '../components/catalog/ProductPageSkeleton'
 import PageTitle from '../components/layout/PageTitle'
+import QueryBoundary from '../components/states/QueryBoundary'
 import Button, { ButtonLink } from '../components/ui/Button'
 import { ChipLink } from '../components/ui/Chip'
 import PostIt from '../components/ui/PostIt'
 import QuantityStepper from '../components/ui/QuantityStepper'
 import SectionTitle from '../components/ui/SectionTitle'
 import { addProductToCart } from '../lib/cart-actions'
-import { cached } from '../lib/cached'
+import { categoriesQuery, productQuery, relatedQuery } from '../lib/queries'
 import { useProductInquiryUrl } from '../lib/use-whatsapp'
-import {
-  getCategories,
-  getProductBySlug,
-  getRelatedProducts,
-} from '../lib/catalog'
 import type { Product } from '../shared/catalog-schema'
 import NotFoundPage from './NotFoundPage'
 
@@ -92,17 +91,39 @@ function PurchasePanel({ product }: { product: Product }) {
   )
 }
 
+// Relacionados es un extra: mientras carga se ve el esqueleto y, si falla, simplemente no se muestra
+// (un error acá no tiene que tapar el producto, que ya se cargó bien).
+function RelatedProducts({ product }: { product: Product }) {
+  const { data: related = [], isPending } = useQuery(relatedQuery(product))
+  if (!isPending && related.length === 0) return null
+  return (
+    <section aria-labelledby="relacionados" className="mt-12 lg:mt-16">
+      <SectionTitle id="relacionados">Productos relacionados</SectionTitle>
+      <div className="mt-6">
+        {isPending ? (
+          <ProductGridSkeleton count={4} />
+        ) : (
+          <ProductGrid products={related} />
+        )}
+      </div>
+    </section>
+  )
+}
+
 export default function ProductPage() {
   const { slug = '' } = useParams()
-  const product = use(cached(`product:${slug}`, () => getProductBySlug(slug)))
-  const categories = use(cached('categories', getCategories))
-  const related = use(
-    cached(`related:${slug}`, async () => {
-      const found = await getProductBySlug(slug)
-      return found ? getRelatedProducts(found, 4) : []
-    }),
+  return (
+    <QueryBoundary fallback={<ProductPageSkeleton />}>
+      <ProductContent slug={slug} />
+    </QueryBoundary>
   )
-  // Un producto oculto o inexistente no sale de getProductBySlug: cae en el 404.
+}
+
+function ProductContent({ slug }: { slug: string }) {
+  const [{ data: product }, { data: categories }] = useSuspenseQueries({
+    queries: [productQuery(slug), categoriesQuery],
+  })
+  // Un producto oculto o inexistente da 404 en la API (getProductBySlug devuelve null): cae en la página 404.
   if (!product) return <NotFoundPage />
 
   // Solo categorías visibles (las ocultas no tienen página); sin ninguna, las migas se acortan.
@@ -173,14 +194,7 @@ export default function ProductPage() {
         </div>
       </div>
 
-      {related.length > 0 && (
-        <section aria-labelledby="relacionados" className="mt-12 lg:mt-16">
-          <SectionTitle id="relacionados">Productos relacionados</SectionTitle>
-          <div className="mt-6">
-            <ProductGrid products={related} />
-          </div>
-        </section>
-      )}
+      <RelatedProducts product={product} />
     </div>
   )
 }

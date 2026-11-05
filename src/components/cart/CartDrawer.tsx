@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import {
@@ -10,10 +11,11 @@ import {
 import { formatPrice } from '../../lib/format-price'
 import type { CartItem } from '../../lib/cart-item'
 import { OrderFormSchema, type OrderForm } from '../../lib/order-form'
+import { productQuery } from '../../lib/queries'
 import { SITE_URL } from '../../lib/site'
 import { useUiStore } from '../../lib/ui-store'
 import { buildOrderMessage, buildWhatsAppUrl } from '../../lib/whatsapp'
-import type { Settings } from '../../shared/catalog-schema'
+import type { Product, Settings } from '../../shared/catalog-schema'
 import EmptyState from '../catalog/EmptyState'
 import Button, { ButtonLink } from '../ui/Button'
 import Field from '../ui/Field'
@@ -48,6 +50,9 @@ export default function CartDrawer({ settings }: { settings: Settings }) {
     item: CartItem
     index: number
   } | null>(null)
+  // Nombres de los productos que se sacaron porque la dueña los ocultó o eliminó desde la última visita.
+  const [unavailable, setUnavailable] = useState<string[]>([])
+  const queryClient = useQueryClient()
 
   const form = useForm<OrderForm>({
     resolver: zodResolver(OrderFormSchema),
@@ -62,6 +67,30 @@ export default function CartDrawer({ settings }: { settings: Settings }) {
     if (open && !dialog.open) dialog.showModal()
     if (!open && dialog.open) dialog.close()
   }, [open])
+
+  // Al abrir el carrito se vuelve a pedir cada producto a la API (staleTime: 0 ignora el caché de 5 minutos):
+  // se actualizan nombre y precio, y los que ya no están visibles se sacan y se avisa.
+  // shortcut: un pedido por ítem y por slug; si la dueña cambia el slug de un producto, ese ítem se saca.
+  // Si hay muchos ítems, pasar a un endpoint que reciba varios ids.
+  useEffect(() => {
+    if (!open) return
+    const items = useCartStore.getState().items
+    if (items.length === 0) return
+    void Promise.allSettled(
+      items.map((item) =>
+        queryClient.fetchQuery({ ...productQuery(item.slug), staleTime: 0 }),
+      ),
+    ).then((results) => {
+      // Un pedido que falló (sin conexión) no saca nada: el ítem queda con los datos que tenía.
+      const fresh = new Map<string, Product | null>()
+      results.forEach((result, i) => {
+        if (result.status === 'fulfilled')
+          fresh.set(items[i].productId, result.value)
+      })
+      const gone = useCartStore.getState().refreshItems(fresh)
+      if (gone.length > 0) setUnavailable(gone.map((item) => item.name))
+    })
+  }, [open, queryClient])
 
   const phase = sent?.phase
   useEffect(() => {
@@ -118,6 +147,7 @@ export default function CartDrawer({ settings }: { settings: Settings }) {
         closeCart()
         setSent(null)
         setRemoved(null)
+        setUnavailable([])
         // El foco vuelve al botón del carrito, aunque el panel se haya abierto desde el aviso "Ver carrito".
         document.querySelector<HTMLElement>('[data-cart-button]')?.focus()
       }}
@@ -153,6 +183,22 @@ export default function CartDrawer({ settings }: { settings: Settings }) {
         </div>
 
         <div role="status">
+          {unavailable.length > 0 && (
+            <div className="flex items-center justify-between gap-3 border-b border-borde bg-amarillo-suave py-1 pr-2 pl-4 text-small font-bold">
+              <span className="min-w-0">
+                {unavailable.length === 1
+                  ? `Sacamos ${unavailable[0]} de tu pedido: ya no está disponible`
+                  : `Sacamos de tu pedido productos que ya no están disponibles: ${unavailable.join(', ')}`}
+              </span>
+              <button
+                type="button"
+                onClick={() => setUnavailable([])}
+                className="min-h-11 shrink-0 cursor-pointer rounded-pill px-3 font-extrabold underline underline-offset-4"
+              >
+                Entendido
+              </button>
+            </div>
+          )}
           {removed && (
             <div className="flex items-center justify-between gap-3 border-b border-borde bg-amarillo-suave py-1 pr-2 pl-4 text-small font-bold">
               <span className="min-w-0 truncate">

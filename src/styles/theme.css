@@ -81,6 +81,14 @@
     }
   }
 
+  /* Esqueletos de carga: pulso suave de opacidad, sin brillo deslizante (DESIGN.md) */
+  --animate-pulso: pulso 1.2s ease-in-out infinite;
+  @keyframes pulso {
+    50% {
+      opacity: 0.6;
+    }
+  }
+
   /* Rebote del contador del carrito (Badge) */
   --animate-rebote: rebote 250ms ease-out;
   @keyframes rebote {

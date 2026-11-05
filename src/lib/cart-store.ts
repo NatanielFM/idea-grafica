@@ -8,6 +8,8 @@ import {
   sumPriced,
   type CartItem,
 } from './cart-item'
+import { applyFreshProducts } from './cart-refresh'
+import type { Product } from '../shared/catalog-schema'
 
 type CartState = {
   items: CartItem[]
@@ -21,6 +23,8 @@ type CartState = {
   /** Deshacer de "quitar": vuelve a poner el ítem (con su detalle) en su posición. */
   restoreItem: (item: CartItem, index: number) => void
   clear: () => void
+  /** Pone al día los ítems con el catálogo actual (null = ya no está visible). Devuelve los que sacó. */
+  refreshItems: (fresh: Map<string, Product | null>) => CartItem[]
   setCustomerName: (name: string) => void
 }
 
@@ -43,7 +47,7 @@ export const CART_STORAGE_VERSION = 1
 // persist() lo espeja en localStorage (del lado del navegador), así sobrevive a recargar la página.
 export const useCartStore = create<CartState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       items: [],
       customerName: '',
 
@@ -89,6 +93,12 @@ export const useCartStore = create<CartState>()(
         ),
 
       clear: () => set({ items: [] }),
+
+      refreshItems: (fresh) => {
+        const { items, removed } = applyFreshProducts(get().items, fresh)
+        set({ items })
+        return removed
+      },
 
       setCustomerName: (customerName) => set({ customerName }),
     }),
