@@ -8,7 +8,10 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-03",
   "assets": {
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application",
+    // La API siempre la atiende el Worker; el resto lo sirven los archivos estáticos con fallback a index.html.
+    "run_worker_first": ["/api/*"],
   },
   "observability": {
     "enabled": true,
